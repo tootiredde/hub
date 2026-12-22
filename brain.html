@@ -25,7 +25,9 @@ canvas{display:block;width:100%;height:100%}
 <script src="dot.js"></script>
 <script>
 if(HUB){
-const N=HUB.N;
+const N=HUB.N,mini=location.hash=='#mini';
+// die ganze seite ist ein nachthimmel, nur die karte auf home folgt dem hellen design
+if(!mini)document.documentElement.style.colorScheme='dark';
 const byId=Object.fromEntries(N.map(n=>[n.id,n])),CATS=['all','you','areas','topics','people'];
 // karte: notizen als punkte, kräfte ordnen sie beim start
 const P=N.map((n,i)=>(n.i=i,{n,x:Math.cos(i*2.4)*120*Math.sqrt(i+1)/3,y:Math.sin(i*2.4)*120*Math.sqrt(i+1)/3,vx:0,vy:0}));
@@ -33,29 +35,44 @@ const E=[],seen=new Set();N.forEach(n=>n.l.forEach(m=>{const k=[n.id,m].sort().j
 const deg=P.map(()=>0);E.forEach(([i,j])=>{deg[i]++;deg[j]++});P.forEach((p,i)=>p.r=5+Math.sqrt(deg[i])*3.8);
 const nb=P.map(()=>new Set());E.forEach(([i,j])=>{nb[i].add(j);nb[j].add(i)});
 const big=P.map((_,i)=>i).sort((a,b)=>deg[b]-deg[a]);
-const mini=location.hash=='#mini',sum=N.reduce((t,n)=>t+n.f.length,0);document.body.classList.toggle('mini',mini);
-if(mini)parent.postMessage({tt:'cnt',n:sum},location.origin);
+document.body.classList.toggle('mini',mini);
 const cv=$('cv'),well=$('well'),cx=cv.getContext('2d');
 // hochformat zieht das netz in die höhe, querformat in die breite
 const asp=mini?1:Math.max(.5,Math.min(2,innerHeight/(innerWidth||1)||1)),gx=asp**.55,gy=1/gx;
 let W=0,H=0,dpr=1,sel=null,hov=null,cat='all',q='',zoom=1,ox=0,oy=0,drag=null,moved=0,heat=1,dirty=1;
 const on=n=>(cat=='all'||n.cat==cat)&&(!q||(n.t+' '+n.d+' '+n.f.join(' ')).toLowerCase().includes(q));
-const ez=()=>1-(1-open)**3,sx=p=>W/2+(p.x+ox)*zoom*ez(),sy=p=>H/2+(p.y+oy)*zoom*ez(),R=p=>p.r*Math.sqrt(zoom);
+const ez=()=>1-(1-open)**3,R=p=>p.r*Math.sqrt(zoom);
+// beim öffnen kommt alles aus der weite und dreht sich dabei auf seinen platz
+let X0=new Float32Array(P.length),Y0=X0.slice();const sx=p=>X0[p.n.i],sy=p=>Y0[p.n.i];
+const far=(x,y,s)=>{const e=1-ez();if(!e)return[x,y];const k=1+e*s,c=Math.cos(e*.9),n=Math.sin(e*.9),dx=(x-W/2)*k,dy=(y-H/2)*k;return[W/2+dx*c-dy*n,H/2+dx*n+dy*c]};
+const lay=()=>P.forEach((p,i)=>{[X0[i],Y0[i]]=far(W/2+(p.x+ox)*zoom,H/2+(p.y+oy)*zoom,1.4+i%5*.5)});
+// sternenstaub: die meisten sterne ziehen langsam auf eine notiz zu, der rest steht frei am himmel
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rn=(s=>()=>(s=s*16807%2147483647)/2147483647)(7),wt=P.map((_,i)=>1+deg[i]),ws=wt.reduce((a,b)=>a+b,0),S=[];
+for(let i=0,n=mini?460:innerWidth<700?1000:2200;i<n;i++){const z=rn();let c=-1,k=rn()*ws;if(z<.62)c=wt.findIndex(w=>(k-=w)<0);
+  // c = um eine notiz, e = entlang einer verbindung, sonst frei
+  S.push({c,e:z>.62&&z<.8?E[rn()*E.length|0]:0,a:rn()*6.283,o:rn(),v:.6+rn()*.8,d:c<0?(rn()+rn()-1)*13:P[c].r+14+rn()*(20+Math.sqrt(deg[c])*13),x:rn(),y:rn(),r:.6+rn()**5*1.5,l:.35+rn()*.65,s:1+rn()*3})}
+function sky(f,ink,t){cx.fillStyle=ink;const z=Math.sqrt(zoom),e=ez();
+  for(const s of S){let x,y,l=s.l;
+    if(s.e){const A=P[s.e[0]],B=P[s.e[1]],u=(s.o+t*s.v*.01)%1,X=B.x-A.x,Y=B.y-A.y,q=Math.hypot(X,Y)||1;x=W/2+(A.x+X*u-Y/q*s.d+ox)*zoom;y=H/2+(A.y+Y*u+X/q*s.d+oy)*zoom;l*=.8*Math.min(1,u*8,(1-u)*8);if(!on(A.n)||!on(B.n)||f&&A!=f&&B!=f)l*=.2}
+    else if(s.c<0){x=((s.x*W+ox*zoom*.25)%W+W)%W;y=((s.y*H+oy*zoom*.25)%H+H)%H;l*=.7+.3*Math.sin(t*s.v*.9+s.a);if(f)l*=.5}
+    else{const p=P[s.c],u=(s.o+t*s.v*.012)%1,g=s.d*(1.3-u*u*1.05),a=s.a+u*1.5;x=W/2+(p.x+ox+Math.cos(a)*g)*zoom;y=H/2+(p.y+oy+Math.sin(a)*g)*zoom;l*=Math.min(1,u*5,(1-u)*9);if(!on(p.n)||f&&s.c!=f.n.i&&!nb[f.n.i].has(s.c))l*=.25}
+    if(e<1)[x,y]=far(x,y,s.s);if(x<-2||y<-2||x>W+2||y>H+2)continue;cx.globalAlpha=l*(mini?.7:1);disk(x,y,s.r*(s.c<0?1:z*.9))}}
 function tick(){if(heat<.002)return;dirty=1;const a=heat;
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const A=P[i],B=P[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+1,k=1500/d2*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k}
   E.forEach(([i,j])=>{const A=P[i],B=P[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,k=(d-84)/d*.06*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k});
   P.forEach((p,i)=>{const g=deg[i]<2?.05:.025;p.vx-=p.x*g*gx*a;p.vy-=p.y*g*gy*a;if(drag&&drag.p===p)return;const v=Math.hypot(p.vx,p.vy);if(v>8){p.vx*=8/v;p.vy*=8/v}p.x+=p.vx;p.y+=p.vy;p.vx*=.6;p.vy*=.6});heat*=.99}
 const mk=document.createElement('i');mk.style.cssText='color:var(--n);display:none';document.body.append(mk);
 const disk=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
-function draw(){if(!W||!dirty)return;dirty=0;const ink=getComputedStyle(document.body).color,dim=getComputedStyle(mk).color,f=hov||(sel&&P[sel.i]);
+function draw(now){if(!W||!dirty)return;dirty=0;lay();const ink=getComputedStyle(document.body).color,dim=getComputedStyle(mk).color,f=hov||(sel&&P[sel.i]);
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const lit=i=>!f||i===f.n.i||nb[f.n.i].has(i),vis=i=>on(P[i].n);
-  cx.lineWidth=1;
+  sky(f,ink,(still||mini?0:now)/1e3+40);
+  cx.lineWidth=1;const in0=ez()**3;
   E.forEach(([i,j])=>{const hot=f&&(i===f.n.i||j===f.n.i),A=P[i],B=P[j],x=sx(A),y=sy(A),X=sx(B),Y=sy(B),a=0,b=1;
-    cx.globalAlpha=!vis(i)||!vis(j)?.08:f?(hot?1:.1):.55;cx.strokeStyle=hot?ink:dim;cx.beginPath();cx.moveTo(x+(X-x)*a,y+(Y-y)*a);cx.lineTo(x+(X-x)*b,y+(Y-y)*b);cx.stroke()});
+    cx.globalAlpha=!vis(i)||!vis(j)?.08:f?(hot?1:.1):.55;cx.globalAlpha*=in0;cx.strokeStyle=hot?ink:dim;cx.beginPath();cx.moveTo(x+(X-x)*a,y+(Y-y)*a);cx.lineTo(x+(X-x)*b,y+(Y-y)*b);cx.stroke()});
   cx.fillStyle=ink;
   P.forEach((p,i)=>{cx.globalAlpha=vis(i)&&lit(i)?1:.14;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1))});
-  if(open<1){cx.globalAlpha=1;return}
+  const la=Math.max(0,open*4-3);if(!la){cx.globalAlpha=1;return}
   // namen: wichtige zuerst, überlappende bleiben weg bis man näher ranzoomt
   cx.font='12px -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif';cx.textAlign='center';const box=[];
   const order=f?[f.n.i,...nb[f.n.i]]:big;
@@ -63,19 +80,21 @@ function draw(){if(!W||!dirty)return;dirty=0;const ink=getComputedStyle(document
     // erst unter der scheibe, sonst darüber
     for(const y of [sy(p)+R(p)+14,sy(p)-R(p)-6]){const b=[x-w/2-3,y-11,x+w/2+3,y+4],ov=c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1];
       if(b[1]<0||b[3]>H||box.some(ov)||P.some((o,j)=>j!=i&&(!f||lit(j))&&ov([sx(o)-R(o),sy(o)-R(o),sx(o)+R(o),sy(o)+R(o)])))continue;
-      box.push(b);cx.globalAlpha=1;cx.fillText(p.n.t,x,y);break}});cx.globalAlpha=1}
-let t0=0,open=matchMedia('(prefers-reduced-motion:reduce)').matches?1:0;
+      box.push(b);cx.globalAlpha=la;cx.fillText(p.n.t,x,y);break}});cx.globalAlpha=1}
+let t0=0,fr=0,open=still?1:0;
 // sanft zum ziel schieben, damit der gewählte punkt nicht unter der karte liegt
 let aim=null,home=null;
-const loop=now=>{if(aim){ox+=(aim[0]-ox)*.16;oy+=(aim[1]-oy)*.16;dirty=1;if(Math.hypot(aim[0]-ox,aim[1]-oy)*zoom<.5)aim=null}if(open<1&&W){t0=t0||now;open=Math.min(1,(now-t0)/900);dirty=1}tick();draw();requestAnimationFrame(loop)};
+const loop=now=>{if(aim){ox+=(aim[0]-ox)*.16;oy+=(aim[1]-oy)*.16;dirty=1;if(Math.hypot(aim[0]-ox,aim[1]-oy)*zoom<.5)aim=null}if(open<1&&W){t0=t0||now;open=Math.min(1,(now-t0)/1700);dirty=1}
+  // der himmel läuft mit halber bildrate, auf home steht er nach dem öffnen still
+  if(!still&&!mini&&++fr&1)dirty=1;tick();draw(now);requestAnimationFrame(loop)};
 for(let k=0;k<600;k++){tick();heat=Math.max(heat,.2)}heat=0;
 const fit=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y)});ox=-(a+b)/2;oy=-(c+d)/2;zoom=mini?Math.min(W/(b-a+130),H/(d-c+170)):Math.min(1.7,(W-64)/(b-a),(H-140)/(d-c));if(!mini)oy+=20/zoom;home=[ox,oy];aim=null;dirty=1};
-new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);W=well.clientWidth;H=well.clientHeight;cv.width=W*dpr;cv.height=H*dpr;if(W){fit();if(sel)show(sel)}}).observe(well);
+new ResizeObserver(()=>{if(!W&&!still){open=0;t0=0}dpr=Math.min(2,devicePixelRatio||1);W=well.clientWidth;H=well.clientHeight;cv.width=W*dpr;cv.height=H*dpr;if(W){fit();if(sel)show(sel)}}).observe(well);
 
 const card=$('card');
 function show(n){const was=sel;sel=n;dirty=1;card.hidden=!n;if(mini)return;if(!n){if(was&&home)aim=[...home];return}
   card.innerHTML=`<div class="w"><div class="g"><h2 class="b">${esc(n.t)}</h2><div class="s">${esc(n.d||n.cat)}</div></div><button type="button" class="pill" aria-label="close" style="flex:none;width:44px;margin-right:-6px;padding:0;font-size:22px">×</button></div><div>${n.f.map(f=>`<div class="fc"><span>${esc(f)}</span></div>`).join('')}</div>`;card.scrollTop=0;card.style.animation='none';void card.offsetWidth;card.style.animation='';
-  if(!W)return;const p=P[n.i],x=sx(p),y=sy(p),b=H-card.offsetHeight-60,X=Math.max(50,Math.min(W-50,x)),Y=Math.max(90,Math.min(Math.max(90,b),y));aim=[ox+(X-x)/zoom,oy+(Y-y)/zoom]}
+  if(!W)return;const p=P[n.i],x=W/2+(p.x+ox)*zoom,y=H/2+(p.y+oy)*zoom,b=H-card.offsetHeight-60,X=Math.max(50,Math.min(W-50,x)),Y=Math.max(90,Math.min(Math.max(90,b),y));aim=[ox+(X-x)/zoom,oy+(Y-y)/zoom]}
 card.onclick=e=>{if(e.target.closest('button'))show(null)};
 $('chips').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c==cat}">${c}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(null)};

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>details</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="dot.css">
+<link rel="stylesheet" href="cards.css">
+<style>
+.hb{flex:none;width:44px;padding:0}details{border-top:1px solid var(--f)}details:first-child{border:0}summary{display:flex;align-items:baseline;gap:12px;padding:9px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary>:first-child{flex:none;width:56px}
+.nr{flex:none;width:64px;text-align:right;font-variant-numeric:tabular-nums}
+/* woche als punktraster wie in der app: spalten = tage, zeilen = stunden */
+.wg{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));height:100%;min-height:470px}.wg button{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px}.wg .dy{flex:none;width:40px;height:40px;margin:2px 0 6px;border-radius:50%;display:grid;place-items:center}.wg [aria-pressed=true] .dy{background:var(--i);color:var(--c)}.wg .hr{flex:1;width:100%;position:relative;display:grid;place-items:center}.wg .hr i{border-radius:50%}.wg .hr em{position:absolute;left:calc(50% + 11px);right:calc(-50% + 8px);font-size:12px;line-height:1.15;font-style:normal;text-align:left;max-height:2.3em;overflow:hidden;overflow-wrap:anywhere}.wg button:last-child em{right:-10px}@media(max-width:860px){.wg .hr em{display:none}}
+.fi{width:100%;margin-top:12px;overflow:visible}
+</style>
+</head>
+<body>
+<header><button type="button" class="pill hb" id="bk" aria-label="back to home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin:auto"><path d="M15 5l-7 7 7 7"/></svg></button><div class="g"><h1 class="x" id="h1"></h1><div class="s" id="h2"></div></div><div id="hx" style="display:flex;gap:12px"></div></header>
+<main class="app" id="mn2"></main>
+<script src="dot.js"></script>
+<script src="data.js"></script>
+<script>
+if(HUB){
+const{D,A,T,pd,days,plus,hm,cl,en,sh,num,last,sd,rh,hv,wt,sl,ss,hr,hs,hd,hb,did,td,zd,all,ev,wo}=DT;
+const main=$('mn2'),put=(t,s,...k)=>{$('h1').textContent=t;$('h2').textContent=s;$('hx').innerHTML='';main.innerHTML=k.map(([i,c=''])=>`<section class="k ${c}" id="${i}"></section>`).join('')},tab=(o,v)=>o.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x==v}">${x} days</button>`).join('');
+const vals=(o,n)=>Object.keys(o).sort().slice(-n).map(d=>[d,o[d]]),avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1),wide=i=>Math.max(300,$(i).clientWidth-32),dl=s=>en(pd(s),{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+const dur=s=>s>=3600?hm(s/60)+' h':Math.round(s/60)+' min',item=(a,b,c)=>`<div class="w ro bl" style="gap:12px"><i class="dt" style="align-self:center;background:var(--${c||'i'})"></i><span class="g">${a}</span><span class="s" style="white-space:nowrap">${b}</span></div>`;
+// workout zum aufklappen: übungen, runden, notizen
+const work=w=>`<details><summary><span class="s">${sh(w.d)}</span><span class="g">${esc(w.title||w.kind)}</span><span class="s">${w.km?w.km.toFixed(1)+' km':''}</span><span class="s nr">${dur(w.sec)}</span></summary><div class="s" style="padding:0 0 12px 68px">${[w.km&&w.sec?hm(w.sec/w.km)+' /km':'',...(w.ex||[]).map(e=>`${e[0]}: ${e[1]} × ${e[2]}${e[3]?', '+e[3]+' kg':''}`),w.weather,w.notes].filter(Boolean).map(esc).join('<br>')||'no more details'}</div></details>`;
+
+let day=T,span=30;
+const V={
+ calendar(){const mo=(pd(day).getDay()+6)%7,m=plus(day,-mo),W=Array.from({length:7},(_,i)=>plus(m,i)),a=pd(W[0]),b=pd(W[6]),off=Math.round((days(m)+((pd(T).getDay()+6)%7))/7),now=new Date().getHours();
+  put(a.getMonth()==b.getMonth()?en(a,{month:innerWidth<700?'short':'long'}):en(a,{month:'short'})+' / '+en(b,{month:'short'}),off==0?'this week':off==1?'next week':off==-1?'last week':sh(W[0])+' – '+sh(W[6]),['wk','w2 t2'],['dy'],['cu']);
+  $('hx').innerHTML=['M15 5l-7 7 7 7','M9 5l7 7-7 7'].map((p,i)=>`<button type="button" class="pill hb" data-w="${i?7:-7}" aria-label="${i?'next':'previous'} week">${ar(p,'margin:auto')}</button>`).join('')+(off?'<button type="button" class="pill" data-w="0">today</button>':'');
+  const at=d=>[...all.filter(e=>e.d==d&&e.m).map(e=>({t:e.t,a:e.m,b:e.m+Math.max(60,e.len),c:e.imp?'r':'i'})),...wo.filter(w=>w.d==d).map(w=>({t:w.title||w.kind,a:w.m,b:w.m+Math.max(60,w.sec/60),c:'i'}))].sort((x,y)=>x.a-y.a),H=Array.from({length:18},(_,i)=>i+6);
+  card('wk','week','tap a day',`<div class="wg"><button tabindex="-1" style="cursor:default"><span class="s" style="visibility:hidden">h</span><span class="dy"></span>${H.map(h=>`<span class="hr s" style="font-size:12px;justify-items:start">${h%3?'':String(h).padStart(2,'0')}</span>`).join('')}</button>${W.map(d=>{const s=at(d),on=d==day;return`<button type="button" data-d="${d}" aria-pressed="${on}" aria-label="${dl(d)}"><span class="s">${en(pd(d),{weekday:'short'})}</span><span class="dy">${pd(d).getDate()}</span>${H.map(h=>{const x=s.find(e=>e.a<(h+1)*60&&e.b>h*60),z=x?12:on?5:3,n=d==T&&h==now;return`<span class="hr"><i style="width:${z}px;height:${z}px;background:var(--${x?x.c:on?'m':'n'})${n?';outline:1.5px solid var(--i);outline-offset:3px':''}"></i>${x&&Math.floor(x.a/60)==h?`<em>${esc(x.t)}</em>`:''}</span>`}).join('')}</button>`}).join('')}</div>`);
+  const E=all.filter(e=>e.d==day),j=HUB.E.find(e=>e.d==day),dn=hb.filter(h=>did(day,h.id)).length;
+  card('dy',en(pd(day),{weekday:'long',day:'numeric',month:'long'}),day==T?'today':'',[...E.map(e=>item(esc(e.t),e.m?hm(e.m)+(e.len?' – '+hm(e.m+e.len):''):'all day',e.imp?'r':'i')),...wo.filter(w=>w.d==day).map(w=>item(esc(w.title||w.kind),(w.km?w.km.toFixed(1)+' km, ':'')+dur(w.sec)))].join('')+(sd[day]!=null?item('steps',num(sd[day]),sd[day]>=1e4?'i':'n'):'')+(day<=T&&dn?item('habits',dn+' of '+hb.length,dn==hb.length?'i':'n'):'')+(sl[day]?item('sleep',hm(sl[day].min)+' h'):'')+(j?`<button type="button" data-j="${day}" style="width:100%">${item(esc(j.t),'open journal')}</button>`:'')||'<p class="s" style="padding:10px 0">nothing planned</p>',1);
+  card('cu','coming up',ev.length+' dates',ev.map(e=>`<button type="button" data-d="${e.d}" style="width:100%">${item(esc(e.t),sh(e.d)+(e.m?', '+hm(e.m):''),e.imp?'r':'i')}</button>`).join(''),1)},
+ steps(){const a=vals(sd,span),v=a.map(x=>x[1]),full=a.filter(x=>x[0]<T).map(x=>x[1]),mx=a.reduce((m,x)=>x[1]>m[1]?x:m,a[0]);
+  put('steps',ss+' days in a row over 10,000',['cv','w2'],['no'],['ds'],['wo','w2']);
+  card('cv',tab([14,30,90],span),num(v.at(-1))+(a.at(-1)[0]==T?' today':''),curve(v,1e4,sh(a[0][0]),a.at(-1)[0]==T?'today':sh(a.at(-1)[0]),wide('cv'),innerWidth<700?150:196));
+  card('no','last '+a.length+' days','',row('average',num(Math.round(avg(full))))+row('best day',num(mx[1])+`<span class="s">, ${sh(mx[0])}</span>`)+row('total',num(v.reduce((s,x)=>s+x,0)))+row('days over 10,000',v.filter(x=>x>=1e4).length)+row('streak',ss+' days'));
+  card('ds','every day','',vals(sd,90).reverse().map(([d,n])=>`<div class="w ro" style="gap:12px"><span class="s" style="width:76px">${dl(d)}</span><span class="g">${dots(Math.min(1,n/15e3),'i',10).replace('class="ds"','class="ds" style="margin:0"')}</span><span class="nr">${num(n)}</span></div>`).join(''),1);
+  card('wo','workouts',wo.length+' this year',wo.slice(0,60).map(work).join(''),1)},
+ sleep(){const S=sl[zd],a=Object.keys(sl).sort().slice(-30),m=a.map(d=>sl[d].min),st=[['deep',S.deep],['rem',S.rem],['light',S.light],['awake',S.awake]].filter(x=>x[1]!=null);
+  put('sleep',zd==T?'last night':'night to '+en(pd(zd),{weekday:'long',day:'numeric',month:'long'}),['nt'],['cv','w2'],['sg'],['ns','w2'],['r1'],['r2'],['r3','last']);
+  card('nt','duration',Math.round(S.min/D.need*100)+'% of '+hm(D.need),ring(S.min/D.need,hm(S.min),'hours').replace('264px','216px'));
+  card('cv',a.length>1?'last '+a.length+' nights':'last nights','average '+hm(avg(m)),m.length>1?curve(m,D.need,sh(a[0]),sh(a.at(-1)),wide('cv'),innerWidth<700?150:196):'<p class="s">not enough nights yet</p>');
+  card('sg','stages','',st.map(([n,x])=>`<div class="row"><div class="w bl"><span class="g">${n}</span><span class="s">${hm(x)}</span></div>${dots(Math.min(1,x/(n=='light'?360:150)),'i',16)}</div>`).join('')+(st.length<3?row('bed',S.bed?cl(S.bed):'–')+row('woke up',cl(S.up)):''),1);
+  card('ns','every night','bed, woke up, slept',a.slice().reverse().map(d=>`<div class="w ro" style="gap:12px"><span class="s" style="width:76px">${dl(d)}</span><span class="g">${innerWidth<700?'':dots(sl[d].min/D.need,'i',16).replace('class="ds"','class="ds" style="margin:0"')}</span><span class="s" style="width:92px;text-align:right">${sl[d].bed?cl(sl[d].bed)+' – ':''}${cl(sl[d].up)}</span><span class="nr">${hm(sl[d].min)}</span></div>`).join(''),1);
+  [['r1','resting hr',rh,''],['r2','hrv',hv,' ms'],['r3','weight',wt,' kg']].forEach(([i,n,o,u])=>{const a=vals(o,30),v=a.map(x=>x[1]);card(i,n,a.length?sh(a.at(-1)[0]):'',v.length?`<div class="b">${+v.at(-1).toFixed(1)}${u}</div>${v.length<2?'':curve(v,0,sh(a[0][0]),sh(a.at(-1)[0]),wide(i),132,Math.min(...v)-(Math.max(...v)-Math.min(...v)||1)*.4)}`:'<p class="s">no data yet</p>')})},
+ habits(){const n=Math.max(1,-days(hs)+1),o=(pd(hs).getDay()+6)%7,cols=Math.ceil((n+o)/7),p=320/cols,t=hb.filter(h=>hd[T]?.has(h.id));
+  // ein punkt je tag seit dem start der serie, wochen als spalten
+  const field=id=>{let g='',m='';for(let i=0;i<n;i++){const d=plus(hs,i),c=Math.floor((i+o)/7),x=(c+.5)*p,y=((i+o)%7+.5)*p,k=id?did(d,id):hb.every(h=>did(d,h.id));g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(p*(k?.34:.13)).toFixed(2)}" style="fill:var(--${k?'i':'n'})"/>`;if(pd(d).getDate()==1||!i)m+=`<text x="${(c*p+1).toFixed(1)}" y="${(7*p+15).toFixed(1)}" font-size="12" style="fill:var(--m)">${en(pd(d),{month:'short'}).slice(0,3)}</text>`}return`<svg class="fi" viewBox="0 0 320 ${(7*p+20).toFixed(0)}" role="img" aria-label="one dot per day">${g}${m}</svg>`};
+  put('habits',hr+' days in a row',['td'],['al'],...hb.map((h,i)=>['hb'+i,i==hb.length-1&&(hb.length+2)%2?'last':'']));
+  card('td','today',t.length+' of '+hb.length,dots(hb.length?t.length/hb.length:0,'i',16)+`<div style="margin-top:14px">${hb.map(h=>habit(h,hd[T]?.has(h.id))).join('')}</div>`);
+  card('al','all habits','since '+sh(hs),`<div class="b">${hr} days</div>${field()}`);
+  hb.forEach((h,i)=>{let c=0;for(let k=0;k<n;k++)c+=did(plus(hs,k),h.id);card('hb'+i,esc(h.name),hd[T]?.has(h.id)?'done today':'open today',`<div class="b">${c} days</div>${field(h.id)}`)})},
+ goals(){const g=A.goals||[],o=g.filter(x=>!x.reached),r=g.filter(x=>x.reached);
+  put('goals',o.length+' open, '+r.length+' reached',['go'],['re'],['tn','last']);
+  card('go','open','',o.map(x=>goalRow(x,`${gv(x,x.current)} of ${gv(x,x.target)}`)).join(''),1);
+  card('re','reached','',r.map(x=>goalRow(x,x.deadline?sh(x.deadline):gv(x,x.target))).join('')+(A.lifts||[]).map(l=>row(esc(l.ex),`${l.kg} kg × ${l.reps}`)).join(''),1);
+  card('tn','to do',D.todos.length+' open',D.todos.map(todo).join(''),1)},
+ table(){put('football','live from espn',['pl'],['bl']);main.style.cssText='grid-auto-rows:auto;grid-template-columns:'+(innerWidth<1040?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))');
+  league((F,off)=>{if(cur=='table')[['pl','premier league'],['bl','bundesliga']].forEach(([i,l])=>card(i,l,'',table(F[l],off,innerWidth>420)))})}
+};
+let cur='';const route=()=>{const h=location.hash.slice(1);if(!V[h])return;if(h!=cur&&h=='calendar')day=T;cur=h;main.style.cssText='';V[h]();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(b.id=='bk')return go('home');if(s.j)return go('journal',s.j);if(s.v){span=+s.v;return V.steps()}if(s.w!=null)day=+s.w?plus(day,+s.w):T;else if(s.d)day=s.d;else return;const y=scrollY;V.calendar();scrollTo(0,y)});
+let rw=innerWidth,rt;addEventListener('resize',()=>{if(!innerWidth||innerWidth==rw)return;clearTimeout(rt);rt=setTimeout(()=>{rw=innerWidth;route()},150)});
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

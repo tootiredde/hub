@@ -171,6 +171,8 @@ function list(){const a=new Date('2026-07-08T12:00'),z=new Date(E.at(-1).d+'T12:
 $('days').onclick=e=>{if(e.target.closest('#mo')){all=!all;list();return}const b=e.target.closest('[data-i]');if(b)turn(L[+b.dataset.i].p)};
 
 const start=()=>{const h=/^#\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(1):'';book(BOOKS[0]);if(h){p=norm(at0(h));draw()}};
+// der kalender öffnet einen bestimmten tag
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(L.some(e=>e.d==h))turn(at0(h))});
 let W0=innerWidth,H0=innerHeight,rt;addEventListener('resize',()=>{if(!innerWidth||innerWidth==W0&&Math.abs(innerHeight-H0)<90)return;clearTimeout(rt);rt=setTimeout(()=>{W0=innerWidth;H0=innerHeight;const d=p<0?'':L[ent()].d;layout();p=d?norm(at0(d)):-1;draw()},150)});
 start();document.fonts?.load('15px "Courier Prime"').then(()=>{if(busy)return;const d=p<0?'':L[ent()].d;layout();p=d?norm(at0(d)):-1;draw()}).catch(()=>{});
 }
