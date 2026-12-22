@@ -43,19 +43,19 @@ const ez=()=>1-(1-open)**3,R=p=>p.r*Math.sqrt(zoom);
 // beim öffnen kommt alles aus der weite und dreht sich dabei auf seinen platz
 let X0=new Float32Array(P.length),Y0=X0.slice();const sx=p=>X0[p.n.i],sy=p=>Y0[p.n.i];
 const far=(x,y,s)=>{const e=1-ez();if(!e)return[x,y];const k=1+e*s,c=Math.cos(e*.9),n=Math.sin(e*.9),dx=(x-W/2)*k,dy=(y-H/2)*k;return[W/2+dx*c-dy*n,H/2+dx*n+dy*c]};
-// jede notiz schwebt leicht um ihren platz (DX, DY), linien, namen und sterne gehen mit
-const DX=new Float32Array(P.length),DY=DX.slice();
-const lay=t=>{const a=still?0:4.5/Math.sqrt(zoom);P.forEach((p,i)=>{DX[i]=(Math.sin(t*(.7+i%7*.06)+i*2.1)+.8*Math.sin(t*.31+i))*a;DY[i]=(Math.cos(t*(.62+i%5*.07)+i*1.7)+.8*Math.cos(t*.27+i*3))*a;[X0[i],Y0[i]]=far(W/2+(p.x+DX[i]+ox)*zoom,H/2+(p.y+DY[i]+oy)*zoom,1.4+i%5*.5)})};
+// jede notiz schwebt leicht um ihren platz (DX, DY) und atmet (K, 0 bis 1) als ruhige welle durchs netz; linien, namen und sterne gehen mit
+const DX=new Float32Array(P.length),DY=DX.slice(),K=DX.slice();
+const lay=t=>{const a=still?0:4.5/Math.sqrt(zoom);P.forEach((p,i)=>{K[i]=still?.5:.5+.5*Math.sin(t*1.3-(p.x+p.y)*.007);DX[i]=(Math.sin(t*(.7+i%7*.06)+i*2.1)+.8*Math.sin(t*.31+i))*a;DY[i]=(Math.cos(t*(.62+i%5*.07)+i*1.7)+.8*Math.cos(t*.27+i*3))*a;[X0[i],Y0[i]]=far(W/2+(p.x+DX[i]+ox)*zoom,H/2+(p.y+DY[i]+oy)*zoom,1.4+i%5*.5)})};
 // sternenstaub: die meisten sterne ziehen langsam auf eine notiz zu, der rest steht frei am himmel
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches,K=new Float32Array(P.length),rn=(s=>()=>(s=s*16807%2147483647)/2147483647)(7),wt=P.map((_,i)=>1+deg[i]),ws=wt.reduce((a,b)=>a+b,0),S=[];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rn=(s=>()=>(s=s*16807%2147483647)/2147483647)(7),wt=P.map((_,i)=>1+deg[i]),ws=wt.reduce((a,b)=>a+b,0),S=[];
 for(let i=0,n=innerWidth<700?1000:2200;i<n;i++){const z=rn();let c=-1,k=rn()*ws;if(z<.62)c=wt.findIndex(w=>(k-=w)<0);
   // c = um eine notiz, e = entlang einer verbindung, sonst frei
   S.push({c,e:z>.62&&z<.8?E[rn()*E.length|0]:0,a:rn()*6.283,o:rn(),v:.6+rn()*.8,d:c<0?(rn()+rn()-1)*13:P[c].r+14+rn()*(20+Math.sqrt(deg[c])*13),x:rn(),y:rn(),r:.6+rn()**5*1.5,l:.35+rn()*.65,s:1+rn()*3})}
 function sky(f,ink,t){cx.fillStyle=ink;const z=Math.sqrt(zoom),e=ez();
   for(const s of S){let x,y,l=s.l;
-    if(s.e){const A=P[s.e[0]],B=P[s.e[1]],[i,j]=s.e,u=(s.o+t*s.v*.028)%1,ax=A.x+DX[i],ay=A.y+DY[i],X=B.x+DX[j]-ax,Y=B.y+DY[j]-ay,q=Math.hypot(X,Y)||1;x=W/2+(ax+X*u-Y/q*s.d+ox)*zoom;y=H/2+(ay+Y*u+X/q*s.d+oy)*zoom;l*=.8*Math.min(1,u*8,(1-u)*8);if(!on(A.n)||!on(B.n)||f&&A!=f&&B!=f)l*=.2}
+    if(s.e){const A=P[s.e[0]],B=P[s.e[1]],[i,j]=s.e,u=(s.o+t*s.v*.008)%1,ax=A.x+DX[i],ay=A.y+DY[i],X=B.x+DX[j]-ax,Y=B.y+DY[j]-ay,q=Math.hypot(X,Y)||1;x=W/2+(ax+X*u-Y/q*s.d+ox)*zoom;y=H/2+(ay+Y*u+X/q*s.d+oy)*zoom;l*=.8*Math.min(1,u*8,(1-u)*8);if(!on(A.n)||!on(B.n)||f&&A!=f&&B!=f)l*=.2}
     else if(s.c<0){x=((s.x*W+ox*zoom*.25)%W+W)%W;y=((s.y*H+oy*zoom*.25)%H+H)%H;l*=.7+.3*Math.sin(t*s.v*1.6+s.a);if(f)l*=.5}
-    else{const p=P[s.c],u=(s.o+t*s.v*.034)%1,g=s.d*(1.3-u*u*1.05)*(1+K[s.c]*.45),a=s.a+u*2.4;x=W/2+(p.x+DX[s.c]+ox+Math.cos(a)*g)*zoom;y=H/2+(p.y+DY[s.c]+oy+Math.sin(a)*g)*zoom;l*=Math.min(1,u*5,(1-u)*9);if(!on(p.n)||f&&s.c!=f.n.i&&!nb[f.n.i].has(s.c))l*=.25}
+    else{const p=P[s.c],u=(s.o+t*s.v*.012)%1,g=s.d*(1.3-u*u*1.05)*(.82+K[s.c]*.4),a=s.a+u*2.4;x=W/2+(p.x+DX[s.c]+ox+Math.cos(a)*g)*zoom;y=H/2+(p.y+DY[s.c]+oy+Math.sin(a)*g)*zoom;l*=Math.min(1,u*5,(1-u)*9);if(!on(p.n)||f&&s.c!=f.n.i&&!nb[f.n.i].has(s.c))l*=.25}
     if(e<1)[x,y]=far(x,y,s.s);if(ms>.01){const X=x-mx,Y=y-my,q=Math.hypot(X,Y)||1;if(q<110){const k=(1-q/110)**2*34*ms;x+=X/q*k;y+=Y/q*k}}if(x<-2||y<-2||x>W+2||y>H+2)continue;cx.globalAlpha=l;disk(x,y,s.r*(s.c<0?1:z*.9))}}
 function tick(){if(heat<.002)return;dirty=1;const a=heat;
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const A=P[i],B=P[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+1,k=1500/d2*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k}
@@ -63,14 +63,6 @@ function tick(){if(heat<.002)return;dirty=1;const a=heat;
   P.forEach((p,i)=>{const g=deg[i]<2?.05:.025;p.vx-=p.x*g*gx*a;p.vy-=p.y*g*gy*a;if(drag&&drag.p===p)return;const v=Math.hypot(p.vx,p.vy);if(v>8){p.vx*=8/v;p.vy*=8/v}p.x+=p.vx;p.y+=p.vy;p.vx*=.6;p.vy*=.6});heat*=.99}
 const mk=document.createElement('i');mk.style.cssText='color:var(--n);display:none';document.body.append(mk);
 const disk=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
-// signale laufen als punktspur von notiz zu notiz; wo eins ankommt, pocht die notiz (K) und schickt es oft weiter
-let sg=[],nx=0,lt=0;const go2=(i,no)=>{const c=[...nb[i]].filter(j=>j!=no&&on(P[j].n));return c.length?c[Math.random()*c.length|0]:-1};
-function sig(t,f,ink){const dt=Math.min(.05,t-lt);lt=t;for(let i=0;i<K.length;i++)K[i]*=Math.exp(-dt*2.4);if(still||open<1)return;
-  if(t>nx&&sg.length<(mini?7:9)){const a=f?f.n.i:big[Math.random()**1.6*big.length|0],b=on(P[a].n)?go2(a):-1;if(b>=0)sg.push({a,b,u:0,h:0});nx=t+.2+Math.random()*.45}
-  cx.fillStyle=ink;const z=Math.sqrt(zoom);
-  sg=sg.filter(s=>{const x=sx(P[s.a]),y=sy(P[s.a]),X=sx(P[s.b])-x,Y=sy(P[s.b])-y,q=Math.hypot(X,Y)||1;s.u+=dt*(110+40*z)/q;
-    for(let k=0;k<7;k++){const u=s.u-k*6.5/q;if(u<=0||u>=1)continue;cx.globalAlpha=(f&&s.a!=f.n.i&&s.b!=f.n.i?.1:1)*(1-k*.13);disk(x+X*u,y+Y*u,(3-k*.36)*Math.max(.8,z))}
-    if(s.u<1)return true;K[s.b]=1;const n=!f&&s.h<5&&Math.random()<.75?go2(s.b,s.a):-1;if(n<0)return false;s.a=s.b;s.b=n;s.u=0;s.h++;return true})}
 // namen als kleine bilder, sonst zittert die schrift beim schweben; welcher name wo steht, wird nur neu bestimmt, wenn sich die ansicht ändert
 let lk='',lb=[];const im={},FT='12px -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif';
 const tag=(s,ink)=>im[s+ink+dpr]??=(()=>{const c=document.createElement('canvas'),g=c.getContext('2d');g.font=FT;c.width=Math.ceil((g.measureText(s).width+4)*dpr);c.height=18*dpr;g.scale(dpr,dpr);g.font=FT;g.fillStyle=ink;g.fillText(s,2,13);return c})();
@@ -82,8 +74,7 @@ function draw(now){if(!W||!dirty)return;dirty=0;const T=(still?0:now)/1e3+40;lay
   E.forEach(([i,j])=>{const hot=f&&(i===f.n.i||j===f.n.i),A=P[i],B=P[j],x=sx(A),y=sy(A),X=sx(B),Y=sy(B),a=0,b=1;
     cx.globalAlpha=!vis(i)||!vis(j)?.08:f?(hot?1:.1):.55;cx.globalAlpha*=in0;cx.strokeStyle=hot?ink:dim;cx.beginPath();cx.moveTo(x+(X-x)*a,y+(Y-y)*a);cx.lineTo(x+(X-x)*b,y+(Y-y)*b);cx.stroke()});
   cx.fillStyle=ink;
-  sig(T,f,ink);
-  P.forEach((p,i)=>{const a=vis(i)&&lit(i)?1:.14,k=K[i];cx.globalAlpha=a;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1)*(1+.32*k));if(k>.03){cx.globalAlpha=a*k*.5;cx.strokeStyle=ink;cx.beginPath();cx.arc(sx(p),sy(p),R(p)*1.32+(1-k)*20,0,7);cx.stroke()}});
+  P.forEach((p,i)=>{cx.globalAlpha=vis(i)&&lit(i)?1:.14;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1)*(.86+.3*K[i]))});
   const la=Math.max(0,open*4-3);if(!la){cx.globalAlpha=1;return}
   // namen: wichtige zuerst, überlappende bleiben weg bis man näher ranzoomt; erst unter der scheibe, sonst darüber
   const key=[W,H,zoom.toFixed(3),ox.toFixed(1),oy.toFixed(1),f?.n.id,cat,q,heat>.002&&now].join();
