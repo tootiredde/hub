@@ -65,7 +65,12 @@ const say=m=>$('ms').textContent=m;
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
   const[c,im,ap,hi]=await Promise.all(['hub','hubimg','app','hist'].map(rd));
   if(!c||location.hash=='#import')return gate(c?'import':'nothing here yet',['import file',put],['other account',signIn]);
-  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{}};start();
+  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{}};
+  // scans aus der app: fotos der heftseiten stehen im journal, bis der text abgetippt ist (done)
+  ttHub.sc=fs.getDocs(fs.query(fs.collection(db,'private',u.uid,'scans'),fs.where('done','==',false))).then(s=>{const g={},E=ttHub.E;
+    s.docs.sort((a,b)=>a.id<b.id?-1:1).forEach(d=>{const x=d.data();(g[x.day]??=[]).push({s:URL.createObjectURL(new Blob([x.img.toUint8Array()],{type:'image/jpeg'})),w:+x.w,h:+x.h})});
+    for(const d in g){let e=E.find(e=>e.d==d);if(!e)E.push(e={d,t:'scanned pages',s:'photos from the app, the text comes later',k:[],l:'',r:''});e.scan=g[d]}E.sort((a,b)=>a.d<b.d?-1:1);return s.size}).catch(e=>(console.warn(e),0));
+  start();
 }catch(e){console.error(e);gate('could not load',['try again',()=>location.reload()])}})();
 }
 </script>
