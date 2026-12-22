@@ -7,8 +7,13 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="dot.css">
 <link rel="stylesheet" href="cards.css">
+<style>
+/* brain liegt ohne karte ganz oben, der rand läuft weich aus */
+#bn iframe{display:block;width:100%;height:clamp(360px,64vh,620px);border:0;-webkit-mask:linear-gradient(transparent,#000 7%,#000 88%,transparent);mask:linear-gradient(transparent,#000 7%,#000 88%,transparent)}@media(hover:hover){#bn:hover{translate:none!important}}@media(min-width:1040px){.w3{grid-column:span 2}}
+</style>
 </head>
 <body>
+<section id="bn" data-go="brain" aria-label="brain"><iframe src="brain.html#mini" title="brain"></iframe></section>
 <header><div><div class="b" id="wd"></div><h1 class="x" id="dt"></h1><div class="s" id="src" style="margin-top:4px"></div></div></header>
 <main class="app home">
 <style>#sl .bd,#jr .bd{display:flex;align-items:center;gap:22px;width:100%}#sl svg{flex:none}#sl .bd svg{width:148px!important;margin:0 0 0 2px!important}#st .bd svg{max-height:134px}#fb :is(td,th):nth-child(3){width:52px}</style>
@@ -17,11 +22,10 @@
 <section class="k" id="hab" data-go="habits"></section>
 <section class="k" id="up" data-go="calendar"></section>
 <style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
-<section class="k" id="jr" data-go="journal"></section>
-<section class="k" id="bn" data-go="brain"><div class="ch"><span>brain</span><span id="bc"></span></div><iframe src="brain.html#mini" title="brain" style="display:block;flex:1;min-height:0;width:100%;margin-bottom:10px;border:0"></iframe></section>
+<section class="k w3" id="jr" data-go="journal"></section>
 <section class="k" id="fb" data-go="table"></section>
 <section class="k" id="gs" data-go="goals"></section>
-<section class="k last" id="tn" data-go="goals"></section>
+<section class="k" id="tn" data-go="goals"></section>
 </main>
 <script src="dot.js"></script>
 <script src="data.js"></script>
@@ -45,8 +49,7 @@ let lg='bundesliga',F={},off;try{lg=localStorage.getItem('tt-liga')||lg}catch(e)
 const fb=()=>card('fb',Object.keys(LG).map(l=>`<button type="button" aria-pressed="${l==lg}">${l}</button>`).join(''),'',table(F[lg],off),1);league((f,o)=>{F=f;off=o;fb()});
 // jede karte öffnet ihre seite
 document.querySelectorAll('[data-go]').forEach(k=>{k.onclick=e=>{const b=e.target.closest('button');if(b){lg=b.textContent;try{localStorage.setItem('tt-liga',lg)}catch(x){}return fb()}go(k.dataset.go)};k.tabIndex=0;k.setAttribute('role','link');k.onkeydown=e=>{if(e.key=='Enter'&&e.target==k)go(k.dataset.go)}});
-// brain-karte: zahl der fakten, tipp auf einen punkt nach oben weiterreichen
-$('bc').innerHTML=HUB.N.reduce((t,n)=>t+n.f.length,0)+' things'+ar('M9 5l7 7-7 7');
+// tipp auf einen punkt in brain nach oben weiterreichen
 addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='go')parent.postMessage(e.data,location.origin)});
 }
 </script>

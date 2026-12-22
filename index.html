@@ -32,10 +32,10 @@ iframe{flex:1;width:100%;border:0;display:block;position:relative;background:var
 <script>
 {
 // eigene seiten; alles andere (kalender, schritte, schlaf …) zeigt more.html
-const T=['home','projects','journal','brain'],M=['calendar','steps','sleep','habits','goals','table'],fr={},th=document.querySelector('#mn u'),cs=document.documentElement.style,md0=cs.colorScheme;
+const T=['home','projects','journal','brain'],M=['calendar','steps','sleep','habits','goals','table'],fr={},th=document.querySelector('#mn u');
 // oben nur home und projects; journal und brain gehen über ihre karten auf home auf
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
-const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=t=='projects'?1:0;cs.colorScheme=t=='brain'?'dark':md0;
+const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=t=='projects'?1:0;
   document.querySelectorAll('#mn a').forEach((a,j)=>a.toggleAttribute('aria-current',j==i));th.style.transform=`translateX(${i*100}%)`;
   const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t+'.html'+(n?'#'+n:'');document.body.append(f)}
   // erst zeigen, dann umschalten: die kurven messen die breite ihrer karte
