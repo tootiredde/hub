@@ -1,0 +1,23 @@
+/* gemeinsames design aller hub-seiten: gleiche farben, größen und punkte wie in der app */
+:root{color-scheme:light;--p:light-dark(#f0f0f3,#0e0e0e);--c:light-dark(#f0f0f3,#1a1a1a);--i:light-dark(#383838,#ececec);--m:light-dark(#666,#8f8f8f);--n:light-dark(#999,#6b6b6b);--f:light-dark(#dcdce0,#2b2b2b);--d:light-dark(rgba(174,174,192,.45),rgba(0,0,0,.6));--h:light-dark(#fff,rgba(255,255,255,.04));--r:light-dark(#c43e1c,#f2b705)}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--p);color:var(--i);font:400 15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit}
+:focus-visible{outline:2px solid var(--i);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+.app{max-width:1040px;margin:0 auto;padding:12px 16px 72px;display:grid;gap:24px;align-items:start}
+.col{display:grid;gap:24px}
+@media(min-width:860px){.app.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:24px 28px 80px}.col{gap:28px}}
+.k{background:var(--c);border-radius:16px;padding:16px;box-shadow:7px 7px 16px var(--d),-7px -7px 16px var(--h)}
+.s{font-size:13px;color:var(--m)}.b{font-size:22px;letter-spacing:-.4px;line-height:1.25;font-weight:400}.x{font-size:44px;letter-spacing:-1.4px;line-height:1.08;font-weight:400}
+.w{display:flex;align-items:center;gap:8px}.w.bl{align-items:baseline}.g{flex:1}
+.row{padding:12px 0}.row:first-child{padding-top:0}.row:last-child{padding-bottom:0}
+.pill{display:inline-grid;place-items:center;min-height:44px;padding:0 20px;border-radius:99px;text-decoration:none;box-shadow:5px 5px 12px var(--d),-5px -5px 12px var(--h)}
+.pill:active{box-shadow:inset 3px 3px 7px var(--d),inset -3px -3px 7px var(--h)}
+.sg{display:flex;border-radius:99px;padding:4px;box-shadow:5px 5px 12px var(--d),-5px -5px 12px var(--h)}
+.sg button{flex:1;min-height:40px;text-align:center;font-size:13px;color:var(--m);border-radius:99px}
+.sg button[aria-pressed=true]{color:var(--i);box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h)}
+.ds{display:flex;justify-content:space-between;margin-top:12px}.ds>span{width:12px;height:12px;display:grid;place-items:center}.ds i{border-radius:50%;display:block}
+.o{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}svg .o{transform-box:fill-box;transform-origin:center}svg{display:block}
+@keyframes pop{from{transform:scale(.2)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

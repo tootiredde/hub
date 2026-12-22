@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brain</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="dot.css">
+</head>
+<body>
+<main class="app two">
+<div class="col">
+<header style="padding:8px 0 0"><h1 class="x">brain</h1><div class="s" id="cnt"></div></header>
+<div class="sg" id="chips" role="group" aria-label="filter"></div>
+<style>
+.well{position:relative;border-radius:16px;box-shadow:inset 5px 5px 12px var(--d),inset -5px -5px 12px var(--h);overflow:hidden;aspect-ratio:1/1.08;touch-action:none;cursor:grab}
+canvas{display:block;width:100%;height:100%}
+#q{width:100%;border:0;border-radius:99px;min-height:44px;padding:0 18px;font:16px/1.2 inherit;font-family:inherit;color:var(--i);background:none;box-shadow:inset 3px 3px 7px var(--d),inset -3px -3px 7px var(--h);-webkit-appearance:none}#q::placeholder{color:var(--m)}
+/* als karte auf home (#mini): nur der graph, tippen öffnet brain */
+.mini{background:var(--c)}.mini .app{display:block;padding:0;max-width:none}.mini .col{gap:0}.mini header,.mini #chips,.mini #q,.mini .col~.col{display:none}
+.mini .well{box-shadow:none;border-radius:0;aspect-ratio:auto;height:100vh;touch-action:auto;cursor:pointer}
+</style>
+<div class="well" id="well"><canvas id="cv" aria-label="map of notes"></canvas></div>
+<input id="q" type="search" placeholder="search" aria-label="search the brain">
+</div>
+<style>
+#card{scroll-margin-top:12px}
+.nt{display:block;width:100%;padding:12px 0}.nt:first-child{padding-top:0}.nt:last-child{padding-bottom:0}
+.fd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fd i{width:7px;height:7px;border-radius:50%;background:var(--i)}
+.fc{display:flex;gap:12px;padding:9px 0}.fc::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--i);margin-top:7px}
+.lk{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.lk .pill{padding:0 16px;font-size:13px}
+</style>
+<div class="col"><section class="k" id="card" aria-live="polite"></section><p class="s" id="up" style="text-align:center"></p></div>
+</main>
+<script src="dot.js"></script>
+<script>
+if(HUB){
+const N=HUB.N;
+const byId=Object.fromEntries(N.map(n=>[n.id,n])),CATS=['all','you','areas','topics','people'];
+// karte: notizen als punkte, kräfte ordnen sie beim start
+const P=N.map((n,i)=>(n.i=i,{n,x:Math.cos(i*2.4)*120*Math.sqrt(i+1)/3,y:Math.sin(i*2.4)*120*Math.sqrt(i+1)/3,vx:0,vy:0}));
+const E=[],seen=new Set();N.forEach(n=>n.l.forEach(m=>{const k=[n.id,m].sort().join('|');if(!seen.has(k)){seen.add(k);E.push([n.i,byId[m].i])}}));
+const deg=P.map(()=>0);E.forEach(([i,j])=>{deg[i]++;deg[j]++});P.forEach((p,i)=>p.r=5+Math.sqrt(deg[i])*3.8);
+const nb=P.map(()=>new Set());E.forEach(([i,j])=>{nb[i].add(j);nb[j].add(i)});
+const big=P.map((_,i)=>i).sort((a,b)=>deg[b]-deg[a]);
+const mini=location.hash=='#mini',sum=N.reduce((t,n)=>t+n.f.length,0);document.body.classList.toggle('mini',mini);
+$('up').textContent='from claude’s memory and your obsidian vault, updated '+HUB.at;$('cnt').textContent=sum+' things remembered';if(mini)parent.postMessage({tt:'cnt',n:sum},location.origin);
+const cv=$('cv'),well=$('well'),cx=cv.getContext('2d');
+let W=0,H=0,dpr=1,sel=null,hov=null,cat='all',q='',zoom=1,ox=0,oy=0,drag=null,moved=0,heat=1,dirty=1;
+const on=n=>(cat=='all'||n.cat==cat)&&(!q||(n.t+' '+n.d+' '+n.f.join(' ')).toLowerCase().includes(q));
+const ez=()=>1-(1-open)**3,sx=p=>W/2+(p.x+ox)*zoom*ez(),sy=p=>H/2+(p.y+oy)*zoom*ez(),R=p=>p.r*Math.sqrt(zoom);
+function tick(){if(heat<.002)return;dirty=1;const a=heat;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const A=P[i],B=P[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+1,k=1500/d2*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k}
+  E.forEach(([i,j])=>{const A=P[i],B=P[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,k=(d-84)/d*.06*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k});
+  P.forEach((p,i)=>{const g=deg[i]<2?.05:.025;p.vx-=p.x*g*a;p.vy-=p.y*g*a;if(drag&&drag.p===p)return;const v=Math.hypot(p.vx,p.vy);if(v>8){p.vx*=8/v;p.vy*=8/v}p.x+=p.vx;p.y+=p.vy;p.vx*=.6;p.vy*=.6});heat*=.99}
+const mk=document.createElement('i');mk.style.cssText='color:var(--n);display:none';document.body.append(mk);
+const disk=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+function draw(){if(!W||!dirty)return;dirty=0;const ink=getComputedStyle(document.body).color,dim=getComputedStyle(mk).color,f=hov||(sel&&P[sel.i]);
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const lit=i=>!f||i===f.n.i||nb[f.n.i].has(i),vis=i=>on(P[i].n);
+  cx.lineWidth=1;
+  E.forEach(([i,j])=>{const hot=f&&(i===f.n.i||j===f.n.i),A=P[i],B=P[j],x=sx(A),y=sy(A),X=sx(B),Y=sy(B),a=0,b=1;
+    cx.globalAlpha=!vis(i)||!vis(j)?.08:f?(hot?1:.1):.55;cx.strokeStyle=hot?ink:dim;cx.beginPath();cx.moveTo(x+(X-x)*a,y+(Y-y)*a);cx.lineTo(x+(X-x)*b,y+(Y-y)*b);cx.stroke()});
+  cx.fillStyle=ink;
+  P.forEach((p,i)=>{cx.globalAlpha=vis(i)&&lit(i)?1:.14;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1))});
+  if(open<1){cx.globalAlpha=1;return}
+  // namen: wichtige zuerst, überlappende bleiben weg bis man näher ranzoomt
+  cx.font='12px -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif';cx.textAlign='center';const box=[];
+  const order=f?[f.n.i,...nb[f.n.i]]:big;
+  order.forEach((i,k)=>{if(!vis(i))return;const p=P[i],w=cx.measureText(p.n.t).width,x=Math.max(w/2+8,Math.min(W-w/2-8,sx(p)));
+    // erst unter der scheibe, sonst darüber
+    for(const y of [sy(p)+R(p)+14,sy(p)-R(p)-6]){const b=[x-w/2-3,y-11,x+w/2+3,y+4],ov=c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1];
+      if(b[1]<0||b[3]>H||box.some(ov)||P.some((o,j)=>j!=i&&(!f||lit(j))&&ov([sx(o)-R(o),sy(o)-R(o),sx(o)+R(o),sy(o)+R(o)])))continue;
+      box.push(b);cx.globalAlpha=1;cx.fillText(p.n.t,x,y);break}});cx.globalAlpha=1}
+let t0=0,open=matchMedia('(prefers-reduced-motion:reduce)').matches?1:0;
+const loop=now=>{if(open<1&&W){t0=t0||now;open=Math.min(1,(now-t0)/900);dirty=1}tick();draw();requestAnimationFrame(loop)};
+for(let k=0;k<600;k++){tick();heat=Math.max(heat,.2)}heat=0;
+const fit=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y)});ox=-(a+b)/2;oy=-(c+d)/2;zoom=Math.min(W/(b-a+130),H/(d-c+(mini?170:110)));dirty=1};
+new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);W=well.clientWidth;H=well.clientHeight;cv.width=W*dpr;cv.height=H*dpr;fit()}).observe(well);
+
+const card=$('card'),fd=n=>`<span class="fd" aria-hidden="true">${'<i></i>'.repeat(n.f.length)}</span>`;
+function show(n){sel=n;dirty=1;if(!n){const L=N.filter(on);card.innerHTML=L.length?L.map(x=>`<button type="button" class="nt" data-id="${x.id}"><span class="w bl"><span class="g">${esc(x.t)}</span><span class="s">${x.f.length}</span></span>${fd(x)}</button>`).join(''):'<div class="s">nothing found</div>';return}
+  card.innerHTML=`<div class="w" style="align-items:flex-start"><div class="g"><div class="s">${esc(n.cat)}</div><h2 class="b">${esc(n.t)}</h2>${n.d?`<div class="s">${esc(n.d)}</div>`:''}</div><button type="button" class="pill" data-id="" aria-label="close" style="width:44px;padding:0;font-size:22px">×</button></div><div style="margin-top:12px">${n.f.map(f=>`<div class="fc"><span>${esc(f)}</span></div>`).join('')}</div>
+  <div class="lk">${[...nb[n.i]].map(i=>`<button type="button" class="pill" data-id="${N[i].id}">${esc(N[i].t)}</button>`).join('')}</div>`}
+card.onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;show(byId[b.dataset.id]||null);if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'})};
+$('chips').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c==cat}">${c}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(null)};
+$('q').oninput=e=>{q=e.target.value.trim().toLowerCase();show(sel&&on(sel)?sel:null)};
+
+const hit=(x,y)=>{let best=null,bd=18;P.forEach(p=>{if(!on(p.n))return;const d=Math.hypot(sx(p)-x,sy(p)-y)-R(p);if(d<bd){bd=d;best=p}});return best};
+const pts=new Map();let pinch=0;
+if(mini)well.onclick=e=>{const b=well.getBoundingClientRect(),h=hit(e.clientX-b.left,e.clientY-b.top);parent.postMessage({tt:'go',t:'brain',n:h?h.n.id:''},location.origin)};
+well.addEventListener('pointerdown',e=>{if(mini)return;well.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);const b=well.getBoundingClientRect();
+  if(pts.size==2){const [[a,c],[d,g]]=[...pts.values()];pinch={d:Math.hypot(a-d,c-g),z:zoom};drag=null;return}
+  drag={p:hit(e.clientX-b.left,e.clientY-b.top),x:e.clientX,y:e.clientY,ox,oy};moved=0});
+well.addEventListener('pointermove',e=>{const b=well.getBoundingClientRect();dirty=1;if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&pts.size==2){const [[a,c],[d,g]]=[...pts.values()];zoom=Math.max(.4,Math.min(4,pinch.z*Math.hypot(a-d,c-g)/pinch.d));return}
+  if(!drag){hov=e.pointerType=='mouse'?hit(e.clientX-b.left,e.clientY-b.top):null;well.style.cursor=hov?'pointer':'grab';return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved<=6)return;
+  if(drag.p){drag.p.x=(e.clientX-b.left-W/2)/zoom-ox;drag.p.y=(e.clientY-b.top-H/2)/zoom-oy;heat=Math.max(heat,.3)}else{ox=drag.ox+dx/zoom;oy=drag.oy+dy/zoom}});
+well.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;const d=drag;drag=null;if(!d||moved>6)return;show(d.p?d.p.n:null);});
+well.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;pinch=0});
+well.addEventListener('pointerleave',()=>{hov=null;dirty=1});
+well.addEventListener('wheel',e=>{if(mini)return;e.preventDefault();dirty=1;zoom=Math.max(.4,Math.min(4,zoom*Math.exp(-e.deltaY*.0015)))},{passive:false});
+addEventListener('keydown',e=>{if(e.key=='Escape')show(null)});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>dirty=1);
+// home kann eine notiz direkt öffnen: brain/index.html#fitness
+const note=()=>{show(byId[location.hash.slice(1)]||null);scrollTo(0,0)};addEventListener('hashchange',note);note();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>home</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="dot.css">
+<style>
+/* jede karte: kleine überschrift links, wert oder pfeil rechts, lange listen erst auf tippen */
+.app{max-width:560px;gap:16px;padding-top:8px}.col{gap:16px}
+@media(min-width:700px){.app{max-width:1200px;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:20px 28px 72px}.col{gap:22px}.c3{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media(min-width:1040px){.app{grid-template-columns:repeat(3,minmax(0,1fr))}.c3{grid-column:auto;grid-template-columns:none}}
+.ch{display:flex;align-items:center;gap:8px;width:100%;font-size:13px;color:var(--m);margin-bottom:10px}button.ch{min-height:44px;margin:-12px 0 0}.ch svg{flex:none}
+.mo{display:block;width:100%;min-height:44px;margin-bottom:-12px;text-align:center;font-size:13px;color:var(--m)}
+.ro{padding:7px 0}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="col">
+  <header><div class="b" id="wd"></div><h1 class="x" id="dt"></h1></header>
+  <style>#sl{display:flex;align-items:center;gap:22px}#sl svg{width:124px!important;margin:0 0 0 4px!important;flex:none}#sl .g{display:grid}</style>
+  <section class="k" id="sl"></section>
+  <style>.ti{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ti .k{display:block;width:100%}</style>
+  <div class="ti" id="ti"></div>
+  <style>.ck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--m);display:grid;place-items:center}.ck.on{background:var(--i);border-color:var(--i)}.ck.on::after{content:'';width:9px;height:5px;border:solid var(--c);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(1px,-1px)}</style>
+  <section class="k" id="hab" hidden></section>
+  <section class="k" id="up"></section>
+</div>
+<div class="col">
+  <style>#jr{display:flex;align-items:center;gap:16px;width:100%}.nb{flex:none;position:relative;width:50px;height:72px;border-radius:2px 6px 6px 2px;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 45%,rgba(0,0,0,.3)),var(--lea,none) 0 0/90px;box-shadow:2px 2px 0 light-dark(#dddcd7,#333),3px 3px 0 #161616,6px 9px 14px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 5px;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}</style>
+  <button class="k" id="jr" aria-label="open journal"></button>
+  <section class="k"><button class="ch" id="bb"><span class="g">brain</span><span id="bc"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button><iframe src="brain.html#mini" title="brain" style="display:block;width:100%;height:270px;border:0"></iframe></section>
+  <style>#fb table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}#fb th{font-weight:400;font-size:13px;color:var(--m);text-align:right;padding:4px 0}#fb td{padding:7px 0;text-align:right}#fb td:first-child{width:28px;text-align:left;color:var(--m)}#fb :is(td,th):nth-child(2){text-align:left}#fb td:nth-child(3){color:var(--m)}#fb :is(td,th):nth-child(n+3){width:52px}#fb td:nth-child(2){overflow-wrap:anywhere}.cl{display:flex;align-items:center;gap:10px}.cl img{flex:none;width:22px;height:22px;object-fit:contain}</style>
+  <section class="k" id="fb"></section>
+</div>
+<div class="col c3">
+  <section class="k" id="week"></section>
+  <section class="k" id="goals"></section>
+  <section class="k" id="todos"></section>
+</div>
+</main>
+<p class="s" id="src" style="text-align:center;padding:0 16px 48px"></p>
+<script src="dot.js"></script>
+<script>
+if(HUB){
+document.documentElement.style.setProperty('--lea',`url(${HUB.img.leather?.s})`);
+const D=HUB.D,A=HUB.app||{},now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,T=key(d0);
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},days=s=>Math.round((pd(s)-d0)/864e5),plus=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return key(d)};
+const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0'),en=(d,o)=>d.toLocaleDateString('en-GB',o).toLowerCase(),sh=s=>en(pd(s),{day:'numeric',month:'short'}),num=n=>n.toLocaleString('en-US'),last=o=>Object.keys(o).sort().at(-1);
+const head=(a,b='')=>`<div class="ch"><span class="g">${a}</span>${b}</div>`,more=(n,on)=>`<button type="button" class="mo">${on?'show less':'show all '+n}</button>`;
+const ar=(p,s='')=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="${s}"><path d="${p}"/></svg>`;
+$('wd').textContent=en(now,{weekday:'long'});$('dt').textContent=en(now,{day:'numeric',month:'long'});
+
+// schritte, puls und schlaf: verlauf der health-seite, gesicherter stand, app – das neueste gewinnt
+const sd={},rh={},sl={},put=(d,s,r,z)=>{if(s!=null)sd[d]=Math.max(sd[d]||0,s);if(r!=null)rh[d]=r;if(z)sl[d]=z};
+Object.entries(HUB.hist).forEach(([d,r])=>put(d,r[0],r[2],r[7]&&r[9]&&r[10]&&{min:r[7],deep:r[9][0],rem:r[9][2],up:r[10][1]}));
+Object.entries(D.steps).forEach(([d,s])=>put(d,s));Object.assign(rh,D.rhr);Object.assign(sl,D.sleep);
+(A.days||[]).forEach(x=>put(x.day,x.steps,x.restingHR,x.sleep&&{min:x.sleep.asleepMin,deep:x.sleep.deepMin,rem:x.sleep.remMin,up:x.sleep.wake}));
+// serie: zählt vom gesicherten stand weiter; gerissen zählt sie ab dem riss
+const run=(ok,n,end)=>{let c=0,d=ok(end)?end:plus(end,-1);while(d>D.streak.d&&ok(d)){c++;d=plus(d,-1)}return d<=D.streak.d?c+n:c};
+
+const zd=last(sl),S=sl[zd],up0=new Date(S.up);$('sl').innerHTML=ring(S.min/D.need,hm(S.min))+`<div class="g"><div class="s" style="margin-bottom:6px">${zd==T?'last sleep':'sleep, '+sh(zd)}</div>${[['deep',hm(S.deep)],['rem',hm(S.rem)],['woke up',up0.getHours()+':'+String(up0.getMinutes()).padStart(2,'0')],['resting hr',Math.round(rh[last(rh)])]].map(([a,b])=>`<div class="w" style="padding:3px 0"><span class="g">${a}</span><span>${b}</span></div>`).join('')}</div>`;
+
+const td=last(sd),st=sd[td],hd=Object.fromEntries((A.habitDays||[]).map(x=>[x.day,new Set(x.done)])),hb=A.habits||[],all4=d=>hb.length>0&&hb.every(h=>hd[d]?.has(h.id)),on=h=>hd[T]?.has(h.id),done=hb.filter(on).length,ad=A.at?key(new Date(A.at)):T;
+$('ti').innerHTML=`<section class="k"><div class="ch">${td==T?'steps':'steps, '+sh(td)}</div><div class="b">${num(st)}</div>${dots(st/1e4,'i',8)}<div class="s" style="margin-top:12px">${run(d=>sd[d]>=1e4,D.streak.steps,td)}-day streak</div></section>
+<button class="k" id="hb" aria-expanded="false"><span class="ch"><span class="g">habits</span>${ar('M5 9l7 7 7-7')}</span><span class="b">${done} of ${hb.length}</span>${dots(hb.length?done/hb.length:0,'i',8)}<span class="s" style="display:block;margin-top:12px">${run(all4,D.streak.habits,ad)}-day streak</span></button>`;
+$('hab').innerHTML=hb.map(h=>`<div class="w ro" style="gap:12px"><i class="ck${on(h)?' on':''}"></i><span${on(h)?' style="color:var(--m)"':''}>${esc(h.name)}</span></div>`).join('');
+$('hb').onclick=()=>{const h=$('hab').hidden=!$('hab').hidden;$('hb').setAttribute('aria-expanded',!h)};
+
+// termine: plan aus der app plus eigene; steht dasselbe am selben tag schon in der app, zählt nur die app
+const pl=(A.plan||[]).filter(p=>p.day>=T).map(p=>[p.day,p.title.replace(/ · /g,', '),p.kind=='birthday'||!p.minute?'':hm(p.minute),p.important]);
+const ev=[...pl,...D.dates.filter(([d,,k])=>d>=T&&!pl.some(p=>p[0]==d&&p[1].toLowerCase().includes(k))).map(([d,t])=>[d,t,'',0])].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);let ua=0;
+// nächste 14 tage als punktlinie: großer punkt = termin, rot = wichtig
+const up=()=>{$('up').innerHTML=head('next two weeks')+`<div class="ds" style="margin:2px 0 10px" aria-hidden="true">${Array.from({length:14},(_,i)=>{const e=ev.filter(x=>days(x[0])==i),z=e.length?12:4;return`<span><i style="width:${z}px;height:${z}px;background:var(--${e.length?e.some(x=>x[3])&&e.length==1?'r':'i':'n'})"></i></span>`}).join('')}</div>`
+ +(ua?ev:ev.slice(0,3)).map(([d,t,h,r])=>{const n=days(d);return`<div class="w ro bl" style="gap:12px"><span class="g">${esc(t)}</span><span class="s" style="white-space:nowrap${r&&n<2?';color:var(--r)':''}">${n==0?'today':n==1?'tomorrow':sh(d)}${h&&n<2?' '+h:''}</span></div>`}).join('')+(ev.length>3?more(ev.length,ua):'')};up();
+$('up').onclick=e=>{if(e.target.closest('.mo')){ua=!ua;up()}};
+
+const J=HUB.E.at(-1);$('jr').innerHTML=`<span class="nb"></span><span class="g"><span class="s">journal, ${en(pd(J.d),{day:'numeric',month:'long'})}</span><br><span class="b">${esc(J.t)}</span></span>${ar('M9 5l7 7-7 7','flex:none;color:var(--m)')}`;
+$('jr').onclick=()=>go('journal');$('bb').onclick=()=>go('brain');
+// brain-karte: zahl der notizen anzeigen, tipp auf einen punkt nach oben weiterreichen
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='cnt')$('bc').textContent=e.data.n+' things';if(e.data?.tt==='go')parent.postMessage(e.data,location.origin)});
+
+// tabellen und wappen live von espn, wie in der app; der letzte stand bleibt für den schnellen start im browser
+const LG={'premier league':'eng.1','bundesliga':'ger.1'};let lg='premier league',fa=0,F={};try{lg=localStorage.getItem('tt-liga')||lg;F=JSON.parse(localStorage.getItem('tt-tabelle'))||{}}catch(e){}if(!LG[lg])lg='premier league';
+const fb=()=>{const R=F[lg];$('fb').innerHTML=`<div class="sg">${Object.keys(LG).map(l=>`<button type="button" aria-pressed="${l==lg}">${l}</button>`).join('')}</div>`+(R?`<table><thead><tr><th></th><th></th><th>games</th><th>points</th></tr></thead><tbody>${(fa?R:R.slice(0,6)).map(([p,t,g,n,w])=>`<tr><td>${esc(p)}</td><td><span class="cl">${w?`<img src="${esc(w)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${esc(t)}</span></td><td>${esc(g)}</td><td>${esc(n)}</td></tr>`).join('')}</tbody></table>${more(R.length,fa)}`:`<p class="s" style="padding:24px 0;text-align:center">${F.off?'table could not load':'loading table'}</p>`)};fb();
+$('fb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.className=='mo')fa=!fa;else{lg=b.textContent;try{localStorage.setItem('tt-liga',lg)}catch(x){}}fb()};
+Promise.allSettled(Object.entries(LG).map(async([l,k])=>{const j=await(await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${k}/standings`)).json();
+  F[l]=(j.children?.[0]?.standings||j.standings).entries.map(({team:t,stats})=>{const s=Object.fromEntries(stats.map(x=>[x.name,x.value])),w=String(t.logos?.[0]?.href||'');return[s.rank,t.shortDisplayName||t.displayName,s.gamesPlayed,s.points,w.startsWith('https://a.espncdn.com/')?w:'']}).sort((a,b)=>a[0]-b[0])})).then(()=>{F.off=1;fb();delete F.off;try{localStorage.setItem('tt-tabelle',JSON.stringify(F))}catch(e){}});
+
+const V=Array.from({length:14},(_,i)=>sd[plus(td,i-13)]||0),wk=(A.workouts||[]).filter(w=>days(key(new Date(w.date)))>-7);
+$('week').innerHTML=head('steps, last two weeks')+curve(V,1e4,en(pd(plus(td,-13)),{day:'numeric',month:'long'}),td==T?'today':sh(td))+`<div class="s" style="margin:16px 0 4px">last 7 days</div>${[['workouts',wk.length],['km',+wk.reduce((s,w)=>s+(w.km||0),0).toFixed(1)]].map(([a,b])=>`<div class="w ro"><span class="g">${a}</span><span>${b}</span></div>`).join('')}`;
+$('goals').innerHTML=head('goals')+(A.goals||[]).filter(g=>!g.reached).map(g=>`<div class="row"><div class="w bl"><span class="g">${esc(g.title)}</span><span class="s">${g.isTime?hm(g.current):num(g.current)+(g.unit&&g.unit!='steps'?' '+esc(g.unit):'')}</span></div>${dots(g.progress,'i',16)}</div>`).join('');
+$('todos').innerHTML=head('to do')+D.todos.map(t=>`<div class="ro" style="display:flex;gap:12px"><span style="flex:none;width:7px;height:7px;border-radius:50%;margin-top:7px;background:var(--i)"></span><span>${esc(t)}</span></div>`).join('');
+if(A.at)$('src').textContent=`app data from ${en(new Date(A.at),{day:'numeric',month:'long'})}, ${hm(new Date(A.at).getHours()*60+new Date(A.at).getMinutes())}`;
+}
+</script>
+</body>
+</html>

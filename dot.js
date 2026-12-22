@@ -1,0 +1,20 @@
+// gemeinsame bausteine: punktreihe, punktkreis, kurve, halftone-scheibe
+let md='light';try{md=localStorage.getItem('ttmode')||'light'}catch(e){}
+document.documentElement.style.colorScheme=md=='dark'?'dark':md=='auto'?'light dark':'light';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const go=t=>{try{parent.postMessage({tt:'go',t},location.origin)}catch(e){}};
+// füllung von punkt i (0…1), die letzten w punkte laufen klein aus – wie DotFill in der app
+const fl=(p,n,i,w=n<12?n*.4:5)=>Math.min(1,Math.max(0,(p*(n+w)-w/2-i-.5)/w+.5));
+const dots=(p,c='i',n=16)=>`<div class="ds" aria-hidden="true">${Array.from({length:n},(_,i)=>{const f=fl(p,n,i),d=(4+8*f).toFixed(1);return`<span><i class="${f?'o':''}" style="width:${d}px;height:${d}px;background:var(--${f>.02?c:'n'});animation-delay:${i*35}ms"></i></span>`}).join('')}</div>`;
+const ring=(p,big,sub)=>`<svg viewBox="-62 -62 124 124" style="width:min(100%,264px);margin:0 auto;overflow:visible" role="img" aria-label="${esc(big+' '+(sub||''))}"><circle r="50" fill="none" style="stroke:var(--i);opacity:.45" stroke-width=".5"/>${Array.from({length:16},(_,i)=>{const t=i/8*Math.PI-Math.PI/2,f=fl(p,16,i);return`<circle class="${f?'o':''}" cx="${(50*Math.cos(t)).toFixed(2)}" cy="${(50*Math.sin(t)).toFixed(2)}" r="${(1.3+3.2*f).toFixed(2)}" style="fill:var(--${f>.02?'i':'n'});animation-delay:${i*45}ms"/>`}).join('')}<text y="${sub?5:10}" text-anchor="middle" font-size="${sub?22:29}" letter-spacing="-.9" style="fill:var(--i)">${esc(big)}</text>${sub?`<text y="15" text-anchor="middle" font-size="6.6" style="fill:var(--m)">${esc(sub)}</text>`:''}</svg>`;
+// weiche linie mit punkten wie im log der app; goal = gepunktete ziellinie
+const curve=(v,goal,a,b)=>{const W=320,H=112,T=14,mx=Math.max(...v,goal||0)*1.02,X=i=>8+i*(W-16)/(v.length-1),Y=y=>T+(H-T-8)*(1-y/mx),P=v.map((y,i)=>[X(i),Y(y)]);
+  let l=`M${P[0]}`;for(let i=1;i<P.length;i++){const m=(P[i-1][0]+P[i][0])/2;l+=`C${m},${P[i-1][1]} ${m},${P[i][1]} ${P[i]}`}
+  const gy=goal?Y(goal):0;
+  return`<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;margin-top:8px;overflow:visible" role="img" aria-label="${esc(a+' … '+b)}"><path d="${l}V${H-8}H${P[0][0]}Z" style="fill:var(--i);opacity:.08"/>${goal?`<path d="M8 ${gy}H${W-8}" fill="none" style="stroke:var(--n)" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 7"/>`:''}<path d="${l}" fill="none" style="stroke:var(--i)" stroke-width="2" stroke-linecap="round"/>${P.map((p,i)=>`<circle class="o" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i==P.length-1?4.5:2.6}" style="fill:var(--i);animation-delay:${i*35}ms"/>`).join('')}<text x="4" y="${H+15}" font-size="12" style="fill:var(--m)">${esc(a)}</text><text x="${W-4}" y="${H+15}" text-anchor="end" font-size="12" style="fill:var(--m)">${esc(b)}</text></svg>`};
+// halftone-scheibe im raster der wassertropfen: punkte werden zum rand kleiner
+const disc=(r,step,cb)=>{for(let y=-r;y<=r;y+=step*.866)for(let x=-r+(Math.round(y/(step*.866))&1?step/2:0);x<=r;x+=step){const q=Math.hypot(x,y)/r;if(q<1)cb(x,y,step*.5*Math.sqrt(1-q*q)*.98)}};
+const N16=innerWidth>=860?20:16;
+// private inhalte holt nur die hülle (index.html) nach der anmeldung, die seiten lesen sie von dort
+const HUB=(()=>{try{for(let w=self;w!==w.parent;){w=w.parent;if(w.ttHub)return w.ttHub}}catch(e){}return null})();
+if(!HUB&&!$('mn'))location.replace('./');

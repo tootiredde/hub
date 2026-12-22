@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>projects</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="dot.css">
+</head>
+<body>
+<main class="app two">
+<section class="k" id="ca"></section>
+<section class="k" id="po"></section>
+</main>
+<script src="dot.js"></script>
+<script>
+if(HUB){
+// ein punkt = ein stück
+const C=HUB.C;
+const one=(n,m)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px" aria-hidden="true">${Array.from({length:m||n},(_,i)=>`<span style="width:12px;height:12px;display:grid;place-items:center"><i class="o" style="border-radius:50%;width:${i<n?12:4}px;height:${i<n?12:4}px;background:var(--${i<n?'i':'n'});animation-delay:${i*40}ms"></i></span>`).join('')}</div>`;
+const disk=()=>{let g='';disc(60,7.4,(x,y,r)=>g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}"/>`);return g};
+$('ca').innerHTML=`<div class="s">campaign</div><h1 class="x" style="margin:2px 0 14px">${esc(HUB.camp)}</h1>${C.map(([l,n,m])=>`<div class="row"><div class="w bl"><span class="g">${l}</span><span class="b">${n}</span>${m?`<span class="s">of ${m}</span>`:''}</div>${one(n,m)}</div>`).join('')}<a class="pill" style="width:100%;margin-top:20px" href="https://tootiredde.github.io/campaign/" target="_blank" rel="noopener">open planner</a><p class="s" style="text-align:center;margin-top:12px">numbers from ${esc(HUB.at)}</p>`;
+$('po').innerHTML=`<div class="s">tootired projects</div><h1 class="x" style="margin:2px 0 14px">portfolio</h1><svg viewBox="-160 -74 320 148" style="width:100%;fill:var(--i)" aria-hidden="true"><g transform="translate(-86)">${disk()}</g><g transform="translate(0)" style="opacity:.55">${disk()}</g><g transform="translate(86)" style="opacity:.25">${disk()}</g></svg><a class="pill" style="width:100%;margin-top:20px" href="https://tootiredde.github.io/health/portfolio/" target="_blank" rel="noopener">open portfolio</a>`;
+}
+</script>
+</body>
+</html>
