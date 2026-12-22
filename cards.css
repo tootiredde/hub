@@ -1,7 +1,7 @@
 /* home und detailseiten: ein raster, alle karten gleich hoch, gleiche kopfzeile, lange listen scrollen in der karte */
 .app{--ro:304px;max-width:560px;gap:16px;padding-top:8px}.home{grid-auto-rows:var(--ro)}
 header{display:flex;align-items:center;gap:16px;padding:8px 16px;margin:0 auto;max-width:560px}
-@media(min-width:700px){.app{max-width:1240px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ro);gap:22px;padding:16px 28px 48px}header{max-width:1240px;padding:16px 28px 4px}.w2,.last{grid-column:span 2}.t2{grid-row:span 2}}
+@media(min-width:700px){.app{max-width:1240px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ro);grid-auto-flow:dense;gap:22px;padding:16px 28px 48px}header{max-width:1240px;padding:16px 28px 4px}.w2,.last{grid-column:span 2}.t2{grid-row:span 2}}
 @media(min-width:1040px){.app{grid-template-columns:repeat(3,minmax(0,1fr))}.last{grid-column:auto}}
 .k{position:relative;display:flex;flex-direction:column;padding-bottom:0;height:100%}
 [data-go]{cursor:pointer}@media(hover:hover){[data-go]{transition:translate .25s}[data-go]:hover{translate:0 -3px}}

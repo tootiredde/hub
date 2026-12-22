@@ -37,8 +37,9 @@ const T=['home','projects','journal','brain'],M=['calendar','steps','sleep','hab
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
 const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=t=='projects'?1:0;cs.colorScheme=t=='brain'?'dark':md0;
   document.querySelectorAll('#mn a').forEach((a,j)=>a.toggleAttribute('aria-current',j==i));th.style.transform=`translateX(${i*100}%)`;
-  if(!fr[t]){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t+'.html'+(n?'#'+n:'');document.body.append(f)}else if(n!=null)try{const w=fr[t].contentWindow;w.history.replaceState(null,'','#'+n);w.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}
-  for(const k in fr)fr[k].hidden=k!=t};
+  const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t+'.html'+(n?'#'+n:'');document.body.append(f)}
+  // erst zeigen, dann umschalten: die kurven messen die breite ihrer karte
+  for(const k in fr)fr[k].hidden=k!=t;if(da&&n!=null)try{const w=da.contentWindow;w.history.replaceState(null,'','#'+n);w.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}};
 // eigener eintrag im verlauf, damit „zurück“ von journal und brain nach home führt
 const open=(t,n)=>{show(t,n);if(location.hash!='#'+t)history.pushState(null,'','#'+t)};
 const h=()=>{const t=location.hash.slice(1);show(T.includes(t)||M.includes(t)?t:'home')};
