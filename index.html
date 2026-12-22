@@ -56,7 +56,7 @@ const say=m=>$('ms').textContent=m;
   if(!u)return gate('tootired hub',['sign in with google',signIn]);
   // inhalte liegen im privaten bereich des angemeldeten kontos, niemand sonst kann sie lesen
   const ref=k=>fs.doc(db,'private',u.uid,'data',k),rd=async k=>(await fs.getDoc(ref(k))).data();
-  const put=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{say('importing');
+  const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
     const{img,...x}=JSON.parse(await f.files[0].text());if(!x.N||!x.E||!x.D)throw Error('wrong file');
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
   const[c,im,ap,hi]=await Promise.all(['hub','hubimg','app','hist'].map(rd));
