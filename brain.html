@@ -43,49 +43,64 @@ const ez=()=>1-(1-open)**3,R=p=>p.r*Math.sqrt(zoom);
 // beim öffnen kommt alles aus der weite und dreht sich dabei auf seinen platz
 let X0=new Float32Array(P.length),Y0=X0.slice();const sx=p=>X0[p.n.i],sy=p=>Y0[p.n.i];
 const far=(x,y,s)=>{const e=1-ez();if(!e)return[x,y];const k=1+e*s,c=Math.cos(e*.9),n=Math.sin(e*.9),dx=(x-W/2)*k,dy=(y-H/2)*k;return[W/2+dx*c-dy*n,H/2+dx*n+dy*c]};
-const lay=()=>P.forEach((p,i)=>{[X0[i],Y0[i]]=far(W/2+(p.x+ox)*zoom,H/2+(p.y+oy)*zoom,1.4+i%5*.5)});
+// jede notiz schwebt leicht um ihren platz (DX, DY), linien, namen und sterne gehen mit
+const DX=new Float32Array(P.length),DY=DX.slice();
+const lay=t=>{const a=still?0:4.5/Math.sqrt(zoom);P.forEach((p,i)=>{DX[i]=(Math.sin(t*(.7+i%7*.06)+i*2.1)+.8*Math.sin(t*.31+i))*a;DY[i]=(Math.cos(t*(.62+i%5*.07)+i*1.7)+.8*Math.cos(t*.27+i*3))*a;[X0[i],Y0[i]]=far(W/2+(p.x+DX[i]+ox)*zoom,H/2+(p.y+DY[i]+oy)*zoom,1.4+i%5*.5)})};
 // sternenstaub: die meisten sterne ziehen langsam auf eine notiz zu, der rest steht frei am himmel
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rn=(s=>()=>(s=s*16807%2147483647)/2147483647)(7),wt=P.map((_,i)=>1+deg[i]),ws=wt.reduce((a,b)=>a+b,0),S=[];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,K=new Float32Array(P.length),rn=(s=>()=>(s=s*16807%2147483647)/2147483647)(7),wt=P.map((_,i)=>1+deg[i]),ws=wt.reduce((a,b)=>a+b,0),S=[];
 for(let i=0,n=innerWidth<700?1000:2200;i<n;i++){const z=rn();let c=-1,k=rn()*ws;if(z<.62)c=wt.findIndex(w=>(k-=w)<0);
   // c = um eine notiz, e = entlang einer verbindung, sonst frei
   S.push({c,e:z>.62&&z<.8?E[rn()*E.length|0]:0,a:rn()*6.283,o:rn(),v:.6+rn()*.8,d:c<0?(rn()+rn()-1)*13:P[c].r+14+rn()*(20+Math.sqrt(deg[c])*13),x:rn(),y:rn(),r:.6+rn()**5*1.5,l:.35+rn()*.65,s:1+rn()*3})}
 function sky(f,ink,t){cx.fillStyle=ink;const z=Math.sqrt(zoom),e=ez();
   for(const s of S){let x,y,l=s.l;
-    if(s.e){const A=P[s.e[0]],B=P[s.e[1]],u=(s.o+t*s.v*.01)%1,X=B.x-A.x,Y=B.y-A.y,q=Math.hypot(X,Y)||1;x=W/2+(A.x+X*u-Y/q*s.d+ox)*zoom;y=H/2+(A.y+Y*u+X/q*s.d+oy)*zoom;l*=.8*Math.min(1,u*8,(1-u)*8);if(!on(A.n)||!on(B.n)||f&&A!=f&&B!=f)l*=.2}
-    else if(s.c<0){x=((s.x*W+ox*zoom*.25)%W+W)%W;y=((s.y*H+oy*zoom*.25)%H+H)%H;l*=.7+.3*Math.sin(t*s.v*.9+s.a);if(f)l*=.5}
-    else{const p=P[s.c],u=(s.o+t*s.v*.012)%1,g=s.d*(1.3-u*u*1.05),a=s.a+u*1.5;x=W/2+(p.x+ox+Math.cos(a)*g)*zoom;y=H/2+(p.y+oy+Math.sin(a)*g)*zoom;l*=Math.min(1,u*5,(1-u)*9);if(!on(p.n)||f&&s.c!=f.n.i&&!nb[f.n.i].has(s.c))l*=.25}
-    if(e<1)[x,y]=far(x,y,s.s);if(x<-2||y<-2||x>W+2||y>H+2)continue;cx.globalAlpha=l;disk(x,y,s.r*(s.c<0?1:z*.9))}}
+    if(s.e){const A=P[s.e[0]],B=P[s.e[1]],[i,j]=s.e,u=(s.o+t*s.v*.028)%1,ax=A.x+DX[i],ay=A.y+DY[i],X=B.x+DX[j]-ax,Y=B.y+DY[j]-ay,q=Math.hypot(X,Y)||1;x=W/2+(ax+X*u-Y/q*s.d+ox)*zoom;y=H/2+(ay+Y*u+X/q*s.d+oy)*zoom;l*=.8*Math.min(1,u*8,(1-u)*8);if(!on(A.n)||!on(B.n)||f&&A!=f&&B!=f)l*=.2}
+    else if(s.c<0){x=((s.x*W+ox*zoom*.25)%W+W)%W;y=((s.y*H+oy*zoom*.25)%H+H)%H;l*=.7+.3*Math.sin(t*s.v*1.6+s.a);if(f)l*=.5}
+    else{const p=P[s.c],u=(s.o+t*s.v*.034)%1,g=s.d*(1.3-u*u*1.05)*(1+K[s.c]*.45),a=s.a+u*2.4;x=W/2+(p.x+DX[s.c]+ox+Math.cos(a)*g)*zoom;y=H/2+(p.y+DY[s.c]+oy+Math.sin(a)*g)*zoom;l*=Math.min(1,u*5,(1-u)*9);if(!on(p.n)||f&&s.c!=f.n.i&&!nb[f.n.i].has(s.c))l*=.25}
+    if(e<1)[x,y]=far(x,y,s.s);if(ms>.01){const X=x-mx,Y=y-my,q=Math.hypot(X,Y)||1;if(q<110){const k=(1-q/110)**2*34*ms;x+=X/q*k;y+=Y/q*k}}if(x<-2||y<-2||x>W+2||y>H+2)continue;cx.globalAlpha=l;disk(x,y,s.r*(s.c<0?1:z*.9))}}
 function tick(){if(heat<.002)return;dirty=1;const a=heat;
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const A=P[i],B=P[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+1,k=1500/d2*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k}
   E.forEach(([i,j])=>{const A=P[i],B=P[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,k=(d-84)/d*.06*a;A.vx+=dx*k;A.vy+=dy*k;B.vx-=dx*k;B.vy-=dy*k});
   P.forEach((p,i)=>{const g=deg[i]<2?.05:.025;p.vx-=p.x*g*gx*a;p.vy-=p.y*g*gy*a;if(drag&&drag.p===p)return;const v=Math.hypot(p.vx,p.vy);if(v>8){p.vx*=8/v;p.vy*=8/v}p.x+=p.vx;p.y+=p.vy;p.vx*=.6;p.vy*=.6});heat*=.99}
 const mk=document.createElement('i');mk.style.cssText='color:var(--n);display:none';document.body.append(mk);
 const disk=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
-function draw(now){if(!W||!dirty)return;dirty=0;lay();const ink=getComputedStyle(document.body).color,dim=getComputedStyle(mk).color,f=hov||(sel&&P[sel.i]);
+// signale laufen als punktspur von notiz zu notiz; wo eins ankommt, pocht die notiz (K) und schickt es oft weiter
+let sg=[],nx=0,lt=0;const go2=(i,no)=>{const c=[...nb[i]].filter(j=>j!=no&&on(P[j].n));return c.length?c[Math.random()*c.length|0]:-1};
+function sig(t,f,ink){const dt=Math.min(.05,t-lt);lt=t;for(let i=0;i<K.length;i++)K[i]*=Math.exp(-dt*2.4);if(still||open<1)return;
+  if(t>nx&&sg.length<(mini?7:9)){const a=f?f.n.i:big[Math.random()**1.6*big.length|0],b=on(P[a].n)?go2(a):-1;if(b>=0)sg.push({a,b,u:0,h:0});nx=t+.2+Math.random()*.45}
+  cx.fillStyle=ink;const z=Math.sqrt(zoom);
+  sg=sg.filter(s=>{const x=sx(P[s.a]),y=sy(P[s.a]),X=sx(P[s.b])-x,Y=sy(P[s.b])-y,q=Math.hypot(X,Y)||1;s.u+=dt*(110+40*z)/q;
+    for(let k=0;k<7;k++){const u=s.u-k*6.5/q;if(u<=0||u>=1)continue;cx.globalAlpha=(f&&s.a!=f.n.i&&s.b!=f.n.i?.1:1)*(1-k*.13);disk(x+X*u,y+Y*u,(3-k*.36)*Math.max(.8,z))}
+    if(s.u<1)return true;K[s.b]=1;const n=!f&&s.h<5&&Math.random()<.75?go2(s.b,s.a):-1;if(n<0)return false;s.a=s.b;s.b=n;s.u=0;s.h++;return true})}
+// namen als kleine bilder, sonst zittert die schrift beim schweben; welcher name wo steht, wird nur neu bestimmt, wenn sich die ansicht ändert
+let lk='',lb=[];const im={},FT='12px -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif';
+const tag=(s,ink)=>im[s+ink+dpr]??=(()=>{const c=document.createElement('canvas'),g=c.getContext('2d');g.font=FT;c.width=Math.ceil((g.measureText(s).width+4)*dpr);c.height=18*dpr;g.scale(dpr,dpr);g.font=FT;g.fillStyle=ink;g.fillText(s,2,13);return c})();
+function draw(now){if(!W||!dirty)return;dirty=0;const T=(still?0:now)/1e3+40;lay(T);const ink=getComputedStyle(document.body).color,dim=getComputedStyle(mk).color,f=hov||(sel&&P[sel.i]);
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const lit=i=>!f||i===f.n.i||nb[f.n.i].has(i),vis=i=>on(P[i].n);
-  sky(f,ink,(still?0:now)/1e3+40);
+  sky(f,ink,T);
   cx.lineWidth=1;const in0=ez()**3;
   E.forEach(([i,j])=>{const hot=f&&(i===f.n.i||j===f.n.i),A=P[i],B=P[j],x=sx(A),y=sy(A),X=sx(B),Y=sy(B),a=0,b=1;
     cx.globalAlpha=!vis(i)||!vis(j)?.08:f?(hot?1:.1):.55;cx.globalAlpha*=in0;cx.strokeStyle=hot?ink:dim;cx.beginPath();cx.moveTo(x+(X-x)*a,y+(Y-y)*a);cx.lineTo(x+(X-x)*b,y+(Y-y)*b);cx.stroke()});
   cx.fillStyle=ink;
-  P.forEach((p,i)=>{cx.globalAlpha=vis(i)&&lit(i)?1:.14;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1))});
+  sig(T,f,ink);
+  P.forEach((p,i)=>{const a=vis(i)&&lit(i)?1:.14,k=K[i];cx.globalAlpha=a;disk(sx(p),sy(p),R(p)*(f&&p===f?1.25:1)*(1+.32*k));if(k>.03){cx.globalAlpha=a*k*.5;cx.strokeStyle=ink;cx.beginPath();cx.arc(sx(p),sy(p),R(p)*1.32+(1-k)*20,0,7);cx.stroke()}});
   const la=Math.max(0,open*4-3);if(!la){cx.globalAlpha=1;return}
-  // namen: wichtige zuerst, überlappende bleiben weg bis man näher ranzoomt
-  cx.font='12px -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif';cx.textAlign='center';const box=[];
-  const order=f?[f.n.i,...nb[f.n.i]]:big;
-  order.forEach((i,k)=>{if(!vis(i))return;const p=P[i],w=cx.measureText(p.n.t).width,x=Math.max(w/2+8,Math.min(W-w/2-8,sx(p)));
-    // erst unter der scheibe, sonst darüber
-    for(const y of [sy(p)+R(p)+14,sy(p)-R(p)-6]){const b=[x-w/2-3,y-11,x+w/2+3,y+4],ov=c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1];
-      if(b[1]<0||b[3]>H||box.some(ov)||P.some((o,j)=>j!=i&&(!f||lit(j))&&ov([sx(o)-R(o),sy(o)-R(o),sx(o)+R(o),sy(o)+R(o)])))continue;
-      box.push(b);cx.globalAlpha=la;cx.fillText(p.n.t,x,y);break}});cx.globalAlpha=1}
-let t0=0,fr=0,open=still?1:0;
+  // namen: wichtige zuerst, überlappende bleiben weg bis man näher ranzoomt; erst unter der scheibe, sonst darüber
+  const key=[W,H,zoom.toFixed(3),ox.toFixed(1),oy.toFixed(1),f?.n.id,cat,q,heat>.002&&now].join();
+  if(key!=lk){lk=key;lb=[];const box=[],bx=P.map(p=>W/2+(p.x+ox)*zoom),by=P.map(p=>H/2+(p.y+oy)*zoom);cx.font=FT;
+    (f?[f.n.i,...nb[f.n.i]]:big).forEach(i=>{if(!vis(i))return;const p=P[i],w=cx.measureText(p.n.t).width,x=Math.max(w/2+8,Math.min(W-w/2-8,bx[i]));
+      for(const o of [R(p)+14,-R(p)-6]){const y=by[i]+o,b=[x-w/2-3,y-14,x+w/2+3,y+7],ov=c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1];
+        if(b[1]<0||b[3]>H||box.some(ov)||P.some((o,j)=>j!=i&&(!f||lit(j))&&ov([bx[j]-R(o),by[j]-R(o),bx[j]+R(o),by[j]+R(o)])))continue;
+        box.push(b);lb.push([p,o,w]);break}})}
+  cx.globalAlpha=la;lb.forEach(([p,o,w])=>{const c=tag(p.n.t,ink);cx.drawImage(c,Math.max(8,Math.min(W-w-8,sx(p)-w/2))-2,sy(p)+o-13,c.width/dpr,18)});cx.globalAlpha=1}
+let tx=0,ty=0,mx=0,my=0,ms=0,mt=0,t0=0,fr=0,open=still?1:0;
 // sanft zum ziel schieben, damit der gewählte punkt nicht unter der karte liegt
 let aim=null,home=null;
 let da=true;new IntersectionObserver(e=>da=e.at(-1).isIntersecting).observe(well);
 const loop=now=>{if(aim){ox+=(aim[0]-ox)*.16;oy+=(aim[1]-oy)*.16;dirty=1;if(Math.hypot(aim[0]-ox,aim[1]-oy)*zoom<.5)aim=null}if(open<1&&W){t0=t0||now;open=Math.min(1,(now-t0)/1700);dirty=1}
-  // die sterne laufen mit halber bildrate und nur, solange man sie sieht
-  if(!still&&da&&++fr&1)dirty=1;tick();draw(now);requestAnimationFrame(loop)};
+  // läuft nur, solange man es sieht, höchstens 60 bilder je sekunde
+  ms+=(mt-ms)*.07;mx+=(tx-mx)*.18;my+=(ty-my)*.18;
+  if(!still&&da&&now-fr>14){fr=now;dirty=1}tick();draw(now);requestAnimationFrame(loop)};
 for(let k=0;k<600;k++){tick();heat=Math.max(heat,.2)}heat=0;
 const fit=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y)});ox=-(a+b)/2;oy=-(c+d)/2;zoom=mini?Math.min(1.5,(W-110)/(b-a),(H-136)/(d-c)):Math.min(1.7,(W-64)/(b-a),(H-140)/(d-c));oy+=(mini?-12:20)/zoom;home=[ox,oy];aim=null;dirty=1};
 new ResizeObserver(()=>{if(!W&&!still){open=0;t0=0}dpr=Math.min(2,devicePixelRatio||1);W=well.clientWidth;H=well.clientHeight;cv.width=W*dpr;cv.height=H*dpr;if(W){fit();if(sel)show(sel)}}).observe(well);
@@ -108,14 +123,14 @@ if(mini)well.onclick=e=>{const b=well.getBoundingClientRect(),h=hit(e.clientX-b.
 well.addEventListener('pointerdown',e=>{if(mini)return;well.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);const b=well.getBoundingClientRect();
   if(pts.size==2){const [[a,c],[d,g]]=[...pts.values()];pinch={d:Math.hypot(a-d,c-g),z:zoom};drag=null;return}
   drag={p:hit(e.clientX-b.left,e.clientY-b.top),x:e.clientX,y:e.clientY,ox,oy};moved=0});
-well.addEventListener('pointermove',e=>{const b=well.getBoundingClientRect();dirty=1;if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+well.addEventListener('pointermove',e=>{const b=well.getBoundingClientRect();dirty=1;if(e.pointerType=='mouse'){tx=e.clientX-b.left;ty=e.clientY-b.top;if(ms<.02){mx=tx;my=ty}mt=1}if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&pts.size==2){const [[a,c],[d,g]]=[...pts.values()];zoom=Math.max(.4,Math.min(4,pinch.z*Math.hypot(a-d,c-g)/pinch.d));return}
   if(!drag){hov=e.pointerType=='mouse'?hit(e.clientX-b.left,e.clientY-b.top):null;well.style.cursor=hov?'pointer':'grab';return}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved<=6)return;aim=null;
   if(drag.p){drag.p.x=(e.clientX-b.left-W/2)/zoom-ox;drag.p.y=(e.clientY-b.top-H/2)/zoom-oy;heat=Math.max(heat,.3)}else{ox=drag.ox+dx/zoom;oy=drag.oy+dy/zoom}});
 well.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;const d=drag;drag=null;if(!d||moved>6)return;show(d.p&&d.p.n!==sel?d.p.n:null)});
 well.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;pinch=0});
-well.addEventListener('pointerleave',()=>{hov=null;dirty=1});
+well.addEventListener('pointerleave',()=>{hov=null;mt=0;dirty=1});
 well.addEventListener('wheel',e=>{if(mini)return;e.preventDefault();dirty=1;zoom=Math.max(.4,Math.min(4,zoom*Math.exp(-e.deltaY*.0015)))},{passive:false});
 addEventListener('keydown',e=>{if(e.key=='Escape')show(null)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>dirty=1);
