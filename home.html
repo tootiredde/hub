@@ -20,7 +20,7 @@
 <section class="k" id="sl" data-go="sleep"></section>
 <section class="k" id="st" data-go="steps"></section>
 <section class="k" id="hab" data-go="habits"></section>
-<section class="k" id="fly" data-go="flights" hidden></section>
+<section class="k" id="fly" data-go="flights"></section>
 <section class="k" id="up" data-go="calendar"></section>
 <style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
 <section class="k w3" id="jr" data-go="journal"></section>
@@ -44,9 +44,9 @@ card('hab','habits',hr+'-day streak',`<div class="b">${done} of ${hb.length}</di
 // nächste 14 tage als punktlinie: großer punkt = termin, rot = wichtig
 card('up','next two weeks',ev.length+' dates',`<div class="ds" style="margin:0;padding:4px 0 10px;position:sticky;top:0;background:var(--c)" aria-hidden="true">${Array.from({length:14},(_,i)=>{const e=ev.filter(x=>days(x.d)==i),z=e.length?12:4;return`<span><i style="width:${z}px;height:${z}px;background:var(--${e.length?e.length==1&&e[0].imp?'r':'i':'n'})"></i></span>`}).join('')}</div>`
  +ev.map(e=>{const n=days(e.d);return`<div class="w ro bl" style="gap:12px"><span class="g">${esc(e.t)}</span><span class="s" style="white-space:nowrap${e.imp&&n<2?';color:var(--r)':''}">${n==0?'today':n==1?'tomorrow':sh(e.d)}${e.m&&n<2?' '+hm(e.m):''}</span></div>`}).join(''),1);
-// flüge: der günstigste, der günstigste direkte und acht tage als punktsäulen; nach dem letzten tag verschwindet die karte
-if(FL&&FL.days.at(-1)>=T){const x=low(()=>1),y=low(x=>!x.v);$('fly').hidden=false;
-card('fly',FL.to,'one way, in €',`<div><div class="w bl"><span class="g b">${eur(x)}</span>${y?`<span class="s"${y.p<FL.deal?' style="color:var(--r)"':''}>direct from ${eur(y)}</span>`:''}</div><div class="s dk">${en(pd(x.d),{weekday:'long',day:'numeric',month:'long'})}</div><div class="s">${way(x)}</div><div class="s dk">${via(x)}</div></div>${fare(()=>1,x.d)}`)}
+// flüge: der günstigste, der günstigste direkte und acht tage als punktsäulen; nach dem letzten tag bleibt nur die suche
+if(FL&&FL.days.at(-1)>=T){const x=low(()=>1),y=low(x=>!x.v);
+card('fly',FL.to,'one way, in €',`<div><div class="w bl"><span class="g b">${eur(x)}</span>${y?`<span class="s"${y.p<FL.deal?' style="color:var(--r)"':''}>direct from ${eur(y)}</span>`:''}</div><div class="s dk">${en(pd(x.d),{weekday:'long',day:'numeric',month:'long'})}</div><div class="s">${way(x)}</div><div class="s dk">${via(x)}</div></div>${fare(()=>1,x.d)}`)}else card('fly','flights','','<div class="b">search a flight</div>');
 const jc=()=>{const J=HUB.E.at(-1);card('jr','journal',en(pd(J.d),{day:'numeric',month:'long'}),`<span class="nb"></span><span class="g"><span class="b">${esc(J.t)}</span><span class="s cp">${esc(J.s)}</span></span>`)};jc();HUB.sc?.then(n=>n&&jc());
 const gl=(A.goals||[]).filter(g=>!g.reached);card('gs','goals',gl.length+' open',gl.map(g=>goalRow(g,gv(g,g.current))).join(''),1);card('tn','to do',D.todos.length+' open',D.todos.map(todo).join(''),1);
 let lg='bundesliga',F={},off;try{lg=localStorage.getItem('tt-liga')||lg}catch(e){}if(!LG[lg])lg='bundesliga';

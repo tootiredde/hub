@@ -13,6 +13,8 @@
 /* woche als punktraster wie in der app: spalten = tage, zeilen = stunden */
 .wg{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));height:100%;min-height:470px}.wg button{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px}.wg .dy{flex:none;width:40px;height:40px;margin:2px 0 6px;border-radius:50%;display:grid;place-items:center}.wg [aria-pressed=true] .dy{background:var(--i);color:var(--c)}.wg .hr{flex:1;width:100%;position:relative;display:grid;place-items:center}.wg .hr i{border-radius:50%}.wg .hr em{position:absolute;left:calc(50% + 11px);right:calc(-50% + 8px);font-size:12px;line-height:1.15;font-style:normal;text-align:left;max-height:2.3em;overflow:hidden;overflow-wrap:anywhere}.wg button:last-child em{right:-10px}@media(max-width:860px){.wg .hr em{display:none}}
 .fi{width:100%;margin-top:12px;overflow:visible}
+/* suchfeld für jedes ziel, 16 px, damit safari beim tippen nicht zoomt */
+header:has(form){flex-wrap:wrap}form{display:flex;gap:12px;align-items:center}form input{font:inherit;font-size:16px;color:var(--i);background:none;border:0;border-radius:99px;min-height:44px;width:148px;padding:0 18px;box-shadow:inset 3px 3px 7px var(--d),inset -3px -3px 7px var(--h);-webkit-appearance:none;appearance:none}form input::placeholder{color:var(--m)}@media(max-width:899px){#hx:has(form){flex:1 1 100%}form{display:grid;grid-template-columns:1fr 1fr;width:100%}form>*{width:100%!important}}
 .sm summary>:first-child{width:56px}.sm summary{align-items:center}#bs .row{display:block;width:100%}#hx a{white-space:nowrap}@media(max-width:699px){.fa{margin-bottom:4px}}@media(min-width:1040px){#bs{grid-row:span 3}}
 </style>
 </head>
@@ -30,7 +32,7 @@ const dur=s=>s>=3600?hm(s/60)+' h':Math.round(s/60)+' min',item=(a,b,c)=>`<div c
 // workout zum aufklappen: übungen, runden, notizen
 const work=w=>`<details><summary><span class="s">${sh(w.d)}</span><span class="g">${esc(w.title||w.kind)}</span><span class="s">${w.km?w.km.toFixed(1)+' km':''}</span><span class="s nr">${dur(w.sec)}</span></summary><div class="s" style="padding:0 0 12px 68px">${[w.km&&w.sec?hm(w.sec/w.km)+' /km':'',...(w.ex||[]).map(e=>`${e[0]}: ${e[1]} × ${e[2]}${e[3]?', '+e[3]+' kg':''}`),w.weather,w.notes].filter(Boolean).map(esc).join('<br>')||'no more details'}</div></details>`;
 
-let day=T,span=30,fd,fk='all';
+let day=T,span=30,fd,fk='all',fq={a:FL?.home||'',b:'',d:''};
 const V={
  calendar(){const mo=(pd(day).getDay()+6)%7,m=plus(day,-mo),W=Array.from({length:7},(_,i)=>plus(m,i)),a=pd(W[0]),b=pd(W[6]),off=Math.round((days(m)+((pd(T).getDay()+6)%7))/7),now=new Date().getHours();
   put(a.getMonth()==b.getMonth()?en(a,{month:innerWidth<700?'short':'long'}):en(a,{month:'short'})+' / '+en(b,{month:'short'}),off==0?'this week':off==1?'next week':off==-1?'last week':sh(W[0])+' – '+sh(W[6]),['wk','w2 t2'],['dy'],['cu']);
@@ -65,9 +67,11 @@ const V={
   card('go','open','',o.map(x=>goalRow(x,`${gv(x,x.current)} of ${gv(x,x.target)}`)).join(''),1);
   card('re','reached','',r.map(x=>goalRow(x,x.deadline?sh(x.deadline):gv(x,x.target))).join('')+(A.lifts||[]).map(l=>row(esc(l.ex),`${l.kg} kg × ${l.reps}`)).join(''),1);
   card('tn','to do',D.todos.length+' open',D.todos.map(todo).join(''),1)},
- flights(){if(!FL)return put('flights','no search saved yet');
+ flights(){const find=()=>{$('hx').innerHTML=`<form><input name="a" aria-label="from" placeholder="from" required value="${esc(fq.a)}"><input name="b" aria-label="to" placeholder="to" required value="${esc(fq.b)}"><input name="d" type="date" aria-label="day" required min="${T}" value="${fq.d}"><button class="pill">search</button></form>`;const f=$('hx').firstChild;f.oninput=e=>fq[e.target.name]=e.target.value;
+   f.onsubmit=e=>{e.preventDefault();open('https://www.google.com/travel/flights?hl=en&gl=DE&curr=EUR&q='+encodeURIComponent(`flights from ${fq.a} to ${fq.b} on ${fq.d} one way`),'_blank','noopener')}};
+  if(!FL){put('flights','search any route');return find()}
   const K={all:()=>1,china:x=>FL.cn[x.v]=='china',japan:x=>FL.cn[x.v]=='japan',direct:x=>!x.v},ok=K[fk],a=new Date(FL.at),d=fd||low(ok)?.d||FL.days[0],L=FL.f.filter(x=>x.d==d&&ok(x)).sort((a,b)=>a.p-b.p||a.m-b.m),day2=x=>dl(plus(x.d,x.n));
-  put('flights','prices from '+en(a,{day:'numeric',month:'long'})+', '+cl(a),['pr','w2'],['bs','last'],['li','w2 t2']);
+  put('flights','prices from '+en(a,{day:'numeric',month:'long'})+', '+cl(a),['pr','w2'],['bs','last'],['li','w2 t2']);find();
   card('pr',Object.keys(K).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==fk}">${k}</button>`).join(''),innerWidth<700?'in €':'one way, in €',fare(ok,d,'button'));
   // vier empfehlungen, jede nur, wenn es sie gibt
   card('bs','best picks','',[['cheapest',()=>1],['cheapest to '+esc(FL.n[FL.fav]),x=>x.b==FL.fav],['suitcase included',x=>x.g],['direct',x=>!x.v]].map(([n,f])=>[n,low(f)]).filter(x=>x[1]).map(([n,x])=>`<button type="button" class="row" data-f="${x.d}" data-k="all"><span class="w bl"><span class="g b">${eur(x)}</span><span class="s"${n=='direct'&&x.p<FL.deal?' style="color:var(--r)"':''}>${n}</span></span>${[dl(x.d),way(x),x.v&&via(x),esc(x.l)].filter(Boolean).map(t=>`<span class="s" style="display:block">${t}</span>`).join('')}</button>`).join(''),1);
