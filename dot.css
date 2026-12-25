@@ -23,4 +23,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* im hub-tab der iphone-app: ränder, abstände und schatten wie auf today; --bb = höhe der unteren leiste, die über der seite liegt */
 .inapp .app{padding:8px 24px calc(var(--bb) + 48px);gap:32px}.inapp .k{box-shadow:10px 10px 30px var(--d),-10px -10px 30px var(--h)}.inapp .ch>span:first-child{font-weight:500}
-.inapp header{padding:0 24px 8px}.inapp header :is(#bk,#h1){display:none}.inapp .nv{bottom:calc(var(--bb) + 14px)}.inapp #card{bottom:calc(var(--bb) + 14px)}.inapp .well{bottom:max(0px,var(--bb) - 24px)}.inapp .tp{left:24px;right:24px}
+.inapp header{padding:0 24px 8px}.inapp header :is(#bk,#h1){display:none}.inapp .nv{bottom:calc(var(--bb) + 14px)}.inapp #card{bottom:calc(var(--bb) + 14px)}.inapp .well{bottom:max(0px,var(--bb) - 24px)}.inapp .tp{left:24px;right:24px}.bar #bn{margin-top:28px}
