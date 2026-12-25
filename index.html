@@ -15,7 +15,7 @@ body{display:flex;flex-direction:column}
 #mn{position:relative;width:min(100%,260px)}
 #mn a{flex:1;position:relative;z-index:1;display:grid;place-items:center;min-height:40px;border-radius:99px;text-decoration:none;color:var(--m);font-size:15px;transition:color .2s}
 #mn a[aria-current]{color:var(--i)}
-#mn u{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:99px;box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#mn u{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n,2));border-radius:99px;box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 iframe{flex:1;width:100%;border:0;display:block;position:relative;background:var(--p)}
 .ld{position:fixed;top:50%;left:50%;translate:-50% 0;display:flex;gap:10px;z-index:-1}.ld i{width:10px;height:10px;border-radius:50%;background:var(--i);animation:ld 1.1s ease-in-out infinite alternate}
 #gt{flex:1;display:grid;place-content:center;justify-items:center;gap:20px;padding:0 24px 20vh;text-align:center}
@@ -31,18 +31,23 @@ iframe{flex:1;width:100%;border:0;display:block;position:relative;background:var
 <script src="dot.js"></script>
 <script>
 {
+// in der iphone-app: journal, brain und campaign stehen oben, die anmeldung kommt von der app
+const APP=window.webkit?.messageHandlers?.tt,P=APP?['journal','brain','campaign','home']:['home','projects'];
+if(APP){$('mn').style.cssText='width:min(100%,380px);--n:4';$('mn').innerHTML='<u></u>'+P.map(t=>`<a href="#${t}">${t}</a>`).join('');
+  // nach zehn minuten pause neu laden, damit immer der neueste stand da ist; campaign ist live und behält angefangene eingaben
+  const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>6e5&&location.hash!='#campaign')location.reload()})}
 // eigene seiten; alles andere (kalender, schritte, schlaf …) zeigt more.html
-const T=['home','projects','journal','brain'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
+const T=['home','projects','journal','brain','campaign'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
 // oben nur home und projects; journal und brain gehen über ihre karten auf home auf
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
-const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=t=='projects'?1:0;
+const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=P.indexOf(P.includes(t)?t:'home');
   document.querySelectorAll('#mn a').forEach((a,j)=>a.toggleAttribute('aria-current',j==i));th.style.transform=`translateX(${i*100}%)`;
-  const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t+'.html'+(n?'#'+n:'');document.body.append(f)}
+  const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t=='campaign'?'/campaign/':t+'.html'+(n?'#'+n:'');if(t=='campaign')f.onload=()=>{f.contentDocument.head.insertAdjacentHTML('beforeend','<style>.wm{visibility:hidden}</style>')};document.body.append(f)}
   // erst zeigen, dann umschalten: die kurven messen die breite ihrer karte
   for(const k in fr)fr[k].hidden=k!=t;if(da&&n!=null)try{const w=da.contentWindow;w.history.replaceState(null,'','#'+n);w.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}};
 // eigener eintrag im verlauf, damit „zurück“ von journal und brain nach home führt
 const open=(t,n)=>{show(t,n);if(location.hash!='#'+t)history.pushState(null,'','#'+t)};
-const h=()=>{const t=location.hash.slice(1);show(T.includes(t)||M.includes(t)?t:'home')};
+const h=()=>{const t=location.hash.slice(1);show(T.includes(t)||M.includes(t)?t:P[0])};
 const start=()=>{$('mn').hidden=false;$('lg').onclick=()=>open('home');
   $('mn').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();open(a.hash.slice(1))}};
   addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tt==='go')open(e.data.t,e.data.n)});addEventListener('hashchange',h);h()};
@@ -52,12 +57,13 @@ const say=m=>$('ms').textContent=m;
 (async()=>{try{
   const V='https://www.gstatic.com/firebasejs/10.12.2/',[a,au,fs]=await Promise.all(['app','auth','firestore'].map(f=>import(V+'firebase-'+f+'.js')));
   const app=a.initializeApp({apiKey:'AIzaSyC4vHWMBbXTu4ltkIqyWZZ5gtV25TeLJFk',authDomain:'tootired-health.firebaseapp.com',projectId:'tootired-health',appId:'1:707848393653:web:c3ca944ec9fc2ec5b23ffc'}),auth=au.getAuth(app),db=fs.getFirestore(app);
-  await auth.authStateReady();const u=auth.currentUser;
+  await auth.authStateReady();let u=auth.currentUser;
+  if(!u&&APP){const t=await APP.postMessage('login');if(t)u=(await au.signInWithCredential(auth,au.GoogleAuthProvider.credential(t))).user}
   // gleiche google-anmeldung wie beim kampagnen-planer
   const signIn=()=>{if(!window.google?.accounts)return say('google is still loading, try again');
     google.accounts.oauth2.initTokenClient({client_id:'707848393653-6qiosbl5hbnfm2der9qplmv8756ca38s.apps.googleusercontent.com',scope:'openid email profile',prompt:'select_account',callback:async r=>{if(!r.access_token)return;
       try{await au.signInWithCredential(auth,au.GoogleAuthProvider.credential(null,r.access_token));location.reload()}catch(e){say('sign in failed: '+(e.code||e.message))}}}).requestAccessToken()};
-  if(!u)return gate('tootired hub',['sign in with google',signIn]);
+  if(!u)return APP?gate('connect google in settings',['try again',()=>location.reload()]):gate('tootired hub',['sign in with google',signIn]);
   // inhalte liegen im privaten bereich des angemeldeten kontos, niemand sonst kann sie lesen
   const ref=k=>fs.doc(db,'private',u.uid,'data',k),rd=async k=>(await fs.getDoc(ref(k))).data();
   const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
