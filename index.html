@@ -38,8 +38,12 @@ iframe.w{opacity:0}iframe.a{animation:rv .6s cubic-bezier(.2,.8,.2,1)}@keyframes
 {
 // in der iphone-app: ohne tabs, alles geht über die karten auf home, die anmeldung kommt von der app
 const APP=window.webkit?.messageHandlers?.tt,P=['home','projects'];
-// nach zehn minuten pause neu laden, damit immer der neueste stand da ist; campaign ist live und behält angefangene eingaben
-if(APP){const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>6e5&&location.hash!='#campaign')location.reload()});
+// github lässt alles zehn minuten im zwischenspeicher: vor dem start und bei jedem öffnen des tabs kurz gegenprüfen, dann ist jede änderung sofort da
+const pruef=async()=>{const r=await Promise.all(['./','home.html','more.html','journal.html','brain.html','projects.html','dot.css','cards.css','dot.js','data.js','/campaign/'].map(f=>fetch(f,{cache:'no-cache'}))),e=r.map(x=>x.headers.get('etag')).join().replaceAll('W/','');
+  const o=localStorage.getItem('tt-v');localStorage.setItem('tt-v',e);if(o&&o!=e&&Date.now()-(+sessionStorage.getItem('tt-r')||0)>2e4){sessionStorage.setItem('tt-r',Date.now());location.reload();await new Promise(()=>{})}};
+const neu=Promise.race([pruef(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
+// nach zehn minuten pause ganz neu laden, wegen der inhalte; campaign ist live und behält angefangene eingaben
+if(APP){const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden||location.hash=='#campaign')return;if(Date.now()-t0>6e5)location.reload();else pruef().catch(()=>{})});
   // ttBar: so hoch liegt die untere leiste der app über der seite, oben sind es 52
   document.body.classList.toggle('bar',!!window.ttBar)}
 // eigene seiten; alles andere (kalender, schritte, schlaf …) zeigt more.html
@@ -95,7 +99,7 @@ const say=m=>$('ms').textContent=m;
   ttHub.sc=fs.getDocs(fs.query(fs.collection(db,'private',u.uid,'scans'),fs.where('done','==',false))).then(s=>{const g={},E=ttHub.E;
     s.docs.sort((a,b)=>a.id<b.id?-1:1).forEach(d=>{const x=d.data();(g[x.day]??=[]).push({s:URL.createObjectURL(new Blob([x.img.toUint8Array()],{type:'image/jpeg'})),w:+x.w,h:+x.h})});
     for(const d in g){let e=E.find(e=>e.d==d);if(!e)E.push(e={d,t:'scanned pages',s:'photos from the app, the text comes later',k:[],l:'',r:''});e.scan=g[d]}E.sort((a,b)=>a.d<b.d?-1:1);return s.size}).catch(e=>(console.warn(e),0));
-  start();
+  await neu;start();
 }catch(e){console.error(e);gate('could not load',['try again',()=>location.reload()])}})();
 }
 </script>
