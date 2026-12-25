@@ -1,3 +1,7 @@
+/* flüge: eine punktsäule je tag, hoch = teuer, der volle kreis ist der günstigste oder der gewählte tag */
+.fa{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}.fa>*{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.fa .st{display:flex;flex-direction:column-reverse;gap:5px;margin:2px 0}.fa .st b{width:10px;height:10px;display:grid;place-items:center}.fa .st i{border-radius:50%}
+.fa .dy{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px}.fa .on .dy{background:var(--i);color:var(--c)}
 /* home und detailseiten: ein raster, alle karten gleich hoch, gleiche kopfzeile, lange listen scrollen in der karte */
 .app{--ro:304px;max-width:560px;gap:16px;padding-top:8px}.home{grid-auto-rows:var(--ro)}
 header{display:flex;align-items:center;gap:16px;padding:8px 16px;margin:0 auto;max-width:560px}
