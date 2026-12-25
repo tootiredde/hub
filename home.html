@@ -27,11 +27,15 @@
 <section class="k" id="fb" data-go="table"></section>
 <section class="k" id="gs" data-go="goals"></section>
 <section class="k" id="tn" data-go="goals"></section>
+<section class="k" id="cp" data-go="campaign" hidden></section>
 </main>
 <script src="dot.js"></script>
 <script src="data.js"></script>
 <script>
 if(HUB){
+// in der iphone-app nur das, was die app selbst nicht hat
+if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>#sl,#st,#hab,#up,#gs,#src{display:none}#jr,#cp{order:-1}</style>');delete $('tn').dataset.go;$('cp').hidden=false;
+  const cp=c=>card('cp','campaign','',`<div class="b" style="margin-bottom:6px">${esc(c.name)}</div>${c.C.map(([l,n,m])=>row(l,m!=null?n+' of '+m:n)).join('')}`);cp({name:HUB.camp,C:HUB.C});HUB.cp.then(c=>c&&cp(c))}
 const{D,A,T,pd,days,plus,hm,cl,en,sh,num,last,sd,rh,sl,ss,hr,hd,hb,td,zd,ev,wo,now}=DT;
 document.documentElement.style.setProperty('--lea',`url(${HUB.img.leather?.s})`);
 $('wd').textContent=en(now,{weekday:'long'});$('dt').textContent=en(now,{day:'numeric',month:'long'});
