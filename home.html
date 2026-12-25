@@ -22,7 +22,7 @@
 <section class="k" id="hab" data-go="habits"></section>
 <section class="k" id="fly" data-go="flights"></section>
 <section class="k" id="up" data-go="calendar"></section>
-<style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
+<style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.nb::after{content:'';position:absolute;top:calc(50% - 2px);left:calc(54.5% - 2px);width:4px;height:4px;border-radius:50%;background:#d6d6d3;box-shadow:-9px 0 #d6d6d3,9px 0 #d6d6d3}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
 <section class="k w3" id="jr" data-go="journal"></section>
 <section class="k" id="fb" data-go="table"></section>
 <section class="k" id="gs" data-go="goals"></section>
@@ -55,10 +55,9 @@ if(FL&&FL.days.at(-1)>=T){const x=low(()=>1),y=low(x=>!x.v);
 card('fly',FL.to,'one way, in €',`<div><div class="w bl"><span class="g b">${eur(x)}</span>${y?`<span class="s"${y.p<FL.deal?' style="color:var(--r)"':''}>direct from ${eur(y)}</span>`:''}</div><div class="s dk">${en(pd(x.d),{weekday:'long',day:'numeric',month:'long'})}</div><div class="s">${way(x)}</div><div class="s dk">${via(x)}</div></div>${fare(()=>1,x.d)}`)}else card('fly','flights','','<div class="b">search a flight</div>');
 const jc=()=>{const J=HUB.E.at(-1);card('jr','journal',en(pd(J.d),{day:'numeric',month:'long'}),`<span class="nb"></span><span class="g"><span class="b">${esc(J.t)}</span><span class="s cp">${esc(J.s)}</span></span>`)};jc();HUB.sc?.then(n=>n&&jc());
 const gl=(A.goals||[]).filter(g=>!g.reached);card('gs','goals',gl.length+' open',gl.map(g=>goalRow(g,gv(g,g.current))).join(''),1);todos('tn',D.todos);
-let lg='bundesliga',F={},off;try{lg=localStorage.getItem('tt-liga')||lg}catch(e){}if(!LG[lg])lg='bundesliga';
-const fb=()=>card('fb',Object.keys(LG).map(l=>`<button type="button" aria-pressed="${l==lg}">${l}</button>`).join(''),'',table(F[lg],off),1);league((f,o)=>{F=f;off=o;fb()});
+foot('fb',HUB.inApp?10:0);
 // jede karte öffnet ihre seite
-document.querySelectorAll('[data-go]').forEach(k=>{k.onclick=e=>{const b=e.target.closest('button');if(b){lg=b.textContent;try{localStorage.setItem('tt-liga',lg)}catch(x){}return fb()}go(k.dataset.go)};k.tabIndex=0;k.setAttribute('role','link');k.onkeydown=e=>{if(e.key=='Enter'&&e.target==k)go(k.dataset.go)}});
+document.querySelectorAll('[data-go]').forEach(k=>{k.onclick=()=>go(k.dataset.go);k.tabIndex=0;k.setAttribute('role','link');k.onkeydown=e=>{if(e.key=='Enter'&&e.target==k)go(k.dataset.go)}});
 // tipp auf einen punkt in brain nach oben weiterreichen
 addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='go')parent.postMessage(e.data,location.origin)});
 }

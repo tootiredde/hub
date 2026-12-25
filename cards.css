@@ -23,4 +23,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{p
 .tk[aria-pressed=true] .ck::before{opacity:1;transform:none}.tk[aria-pressed=true] path{stroke-dashoffset:0}.tk[aria-pressed=true] .t{color:var(--m);text-decoration:line-through;text-decoration-color:var(--n)}
 /* kampagne: bild, darunter wann und wo */
 .cq+.cq{margin-top:24px}.cq img,.cq .im{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--f);margin-bottom:14px}.lo{display:flex;gap:12px;padding-top:10px}.lo>:first-child{flex:none;width:48px;line-height:21px;font-variant-numeric:tabular-nums}.lo .s{display:block}
-.inapp .home{grid-auto-rows:auto}.inapp #fb{height:304px}
+.inapp .home{grid-auto-rows:auto}
+.ln{color:var(--i)}
+/* fußball: ligen liegen nebeneinander, wischen wechselt; die punkte oben zeigen, welche es ist */
+.pg{position:relative;display:flex;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;transition:height .25s}.pg::-webkit-scrollbar{display:none}.pg>div{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding-right:1px}
+.ld{display:flex}.ch .ld button{width:18px;margin:0;display:grid;place-items:center}.ld i{width:5px;height:5px;border-radius:50%;background:var(--n);transition:.25s}.ld [aria-pressed=true] i{width:10px;height:10px;background:var(--i)}
+.ga{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:center;min-height:35px;line-height:1.15;font-variant-numeric:tabular-nums}.ga>span{display:flex;align-items:center;gap:8px;white-space:nowrap}.ga>span:first-child{justify-content:flex-end}.ga>span:nth-child(2){flex-direction:column;gap:0;justify-content:center}.ga b{font-weight:400;overflow:hidden;text-overflow:ellipsis}.ga img,.cr{flex:none;width:20px;height:20px;object-fit:contain;border-radius:0}.cr{border-radius:50%;background:var(--f)}.gm{padding-bottom:14px}
+.pg th{position:static}.pg tr[style] td:first-child{box-shadow:inset 2px 0 var(--z)}.pg td:first-child{padding-left:9px}.pg :is(td,th):first-child{width:36px}
+@media(min-width:860px){.pg>.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}}

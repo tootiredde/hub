@@ -21,7 +21,7 @@ iframe{flex:1;width:100%;border:0;display:block;position:relative;background:var
 #gt{flex:1;display:grid;place-content:center;justify-items:center;gap:20px;padding:0 24px 20vh;text-align:center}
 @keyframes ld{from{transform:scale(.35)}}
 /* in der iphone-app: kopfzeile der unterseiten wie bei den fenstern der app; mit .bar liegt die leiste der app darüber */
-#ab{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 24px;font-size:13px;color:var(--m);position:relative;z-index:2}#ab b{font-weight:500}#ab button{padding:14px;margin:-14px}
+#ab{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 24px;font-size:13px;color:var(--m);position:relative;z-index:2}#ab::after{content:'';position:absolute;top:100%;left:0;right:0;height:16px;background:linear-gradient(var(--p),transparent);pointer-events:none}#ab b{font-weight:500}#ab button{padding:14px;margin:-14px}
 .bar .hb{display:none}.bar #ab{margin-top:48px}
 iframe.w{opacity:0}iframe.a{animation:rv .6s cubic-bezier(.2,.8,.2,1)}@keyframes rv{from{opacity:0;transform:translateY(12px)}}
 </style>

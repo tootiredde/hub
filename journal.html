@@ -43,7 +43,7 @@
 /* deckel: schlicht, nur leder und geprägter titel */
 .co{position:absolute;inset:0;border-radius:4px 13px 13px 4px;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),inset -1px 0 1px rgba(255,255,255,.1),inset 0 -3px 5px rgba(0,0,0,.55),inset 2px 0 3px rgba(0,0,0,.5);display:grid;place-items:center;text-align:center}
 .co::before{content:'';position:absolute;top:0;bottom:0;left:0;width:9%;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.07) 45%,rgba(0,0,0,.05) 78%,rgba(0,0,0,.6) 90%,rgba(255,255,255,.13) 100%)}
-.co span{margin-left:9%;font-size:26px;letter-spacing:-.2px;color:#d6d6d3;text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+.co span{margin-left:9%;width:56%;display:flex;justify-content:center;gap:7%;color:#d6d6d3}.co i{width:7%;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}.co svg{width:100%;fill:currentColor}
 .p.cv{overflow:visible;background:none}.p.cv::after{display:none}
 .cs{position:absolute;inset:0;border-radius:4px 13px 13px 4px;box-shadow:0 34px 46px -20px rgba(0,0,0,.6),9px 12px 26px var(--d),-8px -8px 20px var(--h)}
 .cs::after{content:'';position:absolute;top:5px;bottom:-4px;left:6px;right:-4px;border-radius:2px 11px 11px 2px;background:repeating-linear-gradient(90deg,var(--ed) 0 1px,var(--pa) 1px 2px);box-shadow:2px 3px 0 #161616}
@@ -56,7 +56,7 @@
 <div id="ww" style="max-width:560px;margin:0 auto;padding:0 16px 96px"><section class="k" id="wm" hidden></section></div>
 <main class="app" id="un" style="max-width:560px;padding-top:28px">
 <style>
-.sm{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:0 10px}.sm button{position:relative;aspect-ratio:9/13}.sm .co span{font-size:15px}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:0 10px}.sm button{position:relative;aspect-ratio:9/13}
 .fi{width:100%;margin-top:14px;overflow:visible}.en{display:flex;width:100%;gap:14px;align-items:baseline;padding:10px 0}.en .b{width:32px;text-align:right}
 </style>
 <div class="sm" id="sm"></div>
@@ -78,9 +78,9 @@ if(HUB){
 const E=HUB.E,MEAN=HUB.MEAN,IM=HUB.img;document.documentElement.style.setProperty('--lea',`url(${IM.leather.s})`);
 // drei bücher: main journal, sport, creative work – sport/creative sortieren passende sätze aus allen einträgen raus
 const BOOKS=[
- {id:'journal',t:'volume 3'},
- {id:'sport',t:'sport',re:/\b(run|ran|running|runs|gym|bench|push ?ups?|pushup|plank|steps|10k|treadmill|km|marathon|workout|training|sport|ski|skiing|foot|walk(ed|ing)?)\b/i},
- {id:'creative',t:'creative work',re:/\b(campaign|shoot(ing)?|models?|design(s|ed|ing)?|concept|brand|tootired|flyer|outfits?|collection|portfolio|photo(s|graphy)?|video|coding|claude|app|website|features?|stickers?)\b/i}];
+ {id:'journal',t:'volume 3',n:3},
+ {id:'sport',t:'sport',ic:'sport',re:/\b(run|ran|running|runs|gym|bench|push ?ups?|pushup|plank|steps|10k|treadmill|km|marathon|workout|training|sport|ski|skiing|foot|walk(ed|ing)?)\b/i},
+ {id:'creative',t:'creative work',ic:'creative',re:/\b(campaign|shoot(ing)?|models?|design(s|ed|ing)?|concept|brand|tootired|flyer|outfits?|collection|portfolio|photo(s|graphy)?|video|coding|claude|app|website|features?|stickers?)\b/i}];
 // „what I mean“ + ideen je tag, von Claude aus den rausgesuchten sätzen geschrieben
 const pick=(e,re)=>{const all=((e.l||'')+'\n\n'+(e.r||'')).replace(/\[\?\]/g,'').replace(/\s*\n\s*/g,' ');
  const hit=all.split(/(?<=[.!?])\s+/).filter(x=>re.test(x));if(!hit.length)return null;
@@ -116,7 +116,10 @@ function paper(c,num){const d=Math.min(3,devicePixelRatio||1),x=c.getContext('2d
   const ink=getComputedStyle(body).color,dim=getComputedStyle(mk).color;
   for(const k of [0,1]){x.fillStyle=k?ink:dim;x.beginPath();for(let r=0;oy+r*G<ph-24;r++)for(let i=0;i<cols;i++){let v=0;if(a&&r>=o0&&r<o0+R){for(let m=1;m<q;m+=2)for(let n=1;n<q;n+=2)v+=a[(((r-o0)*q+m)*cols*q+i*q+n)*4+3];v/=4080}if((v>.12?1:0)!=k)continue;const z=k?1+4.3*v:.8,X=ox+i*G,Y=oy+r*G;x.moveTo(X+z,Y);x.arc(X,Y,z,0,7)}x.fill()}}
 
-const cover=(b,tag='')=>`<div class="cs"></div><div class="co le"><span>${esc(b.t)}</span></div>${tag}`;
+// deckel: so viele geprägte punkte wie der band hat, sport und creative work mit den halftone-icons der app. je punkt drei zeichen: ((x*255+y)*9+größe) zur basis 85
+const Z85='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-*=.,:;!?()[]{}~^_|/@%',IC={sport:[3.06,113,'79DX!C4)C+{DU/Bm*Cp^BSJBj{B16B6L03X0odz9az*OylpyrRyQsxTgxWvxiaxZjw0Iu4[C7+C+yMj}Lm=Kp_Ls:L==B17JR,@hD@bBHX?G*PvrSvuhu,eu9btoescYr3YrZkqibqlPr6nzv%H=.Hs;F+~G:2Fd]Ea8Dp2D*Q2,E0rTzuizxWycZxZlvfov9cw!Tv)Hviculrus!E+^E=,Np/DwAD:3D?!Dd{C19CbDCy)B[6BX(%g-%j^J4]@7*I9dx*Rx!Ux,gw)IwrUwujw0LwxXvZmvcauogu3avidufpt{XsWXslss6Os7=Js?Jy[J+1J:4J??Ip@H2EH4}H=:H[7Ij_Hm:GwBHX[GbEGd}Gg=GVBE*St3bt!V30ns6q29es)J2ie1xY1,hrohrrwruk0Znqcbqfqqlt0WzpTko^Mo{YoQwm:5Gm;G4~G7.GwCF1-F}]FhIEy]E+|Ep%Es(D=;E?(DR(Cj|DbFB[8BVCBX]A_-Aoiz6Qz0Nz!Wy{Zy9fy3cylTx,Hx^NwifvrWwxZw*TwTluuluQxtZotWZs)Ktfrs1*C0pvg,C?)K[9Kj/K4^K7,K:6Bm!IqAJy{I}{ISPGwDG+3GVDG3dvigu)Lu9gu!XufstlvtrXs6ssojrxarW1p{apQyp,jpTmo*Uo4_Hy}Hj@F1=F+4Gd_E7:F?[Eg:EqBEm?Es[D:7CPBBX}Cv+A[+A9hzrYzxbz3ez6Spceyihyoky*Vxftxlwx0qxZqwunwNkl!YlQztwFDbIDs]C1.C7;C+%Cy~Cm(BqCBd|AhLA4|KMN%X}%j@/=?|I@|PCF0rwZrvuovlxurZuxcv6uv9it3fucftKxsfusolsW3rNlq*WqH9piios{Hy^IX^GbJGwGG1,Gm)FqDFJAEVGEd/EkADGMB4/CMPAraslyrW4zZsqupq0spomyHjxTpnijnxdoEvmcgwqEEVHDX_DkBDm[Bs}BGNAy_ASS%C/%g!@bJ@AJ/lzwonwW5wTqurbuiktB8tEwsQ2rVH%qFHm[/C@|kB|R}_X|Cg(CW6poopB9oTrnr3nExlp-%C%%'],creative:[6.73,254,'wYE2|Ez,MtKJ6MKwaS2@S9cPp|Oz;g6OgtMg*scm,c3Alwclp@l9ekj1gz?qtOq6Qqm;p*ulgnlwev3CvqAvj3u9grc@ptQ0z)0m?0gpy6SwqC5wg5j55dA33E2tS+m)+gr+Z?7z]7qE{dC]j7{wi)W5)m]|gt|Z)_tU^Tr}j+BW8AdFAqG%Qd/gwGZ{FTuEm~ENQBdHKW+Kj*JQgJqJFZ~PTwPgyONSMm_KW*dQicdkcKEQj.QTyiNUgZ_hg0dQkmW.kKGkdmiNWpT0og4xnBytfy0Dy6hyNYxT2xZ%x*-x3T69x6qR,wv,j(.Qo4W!5dP5KK=Dm=,^36j)0F)g6-nD*th)aB(*=(T4-Na+G2?AY;qT{wx}3V}9z}j[{dR{Qq]W(]KM]Do[,|[tj^0H^6l^aD~g8~nF~*,~T6~']};
+const icon=([r,h,d])=>{let g='';for(let i=0;i<d.length;i+=3){let v=0;for(const c of d.slice(i,i+3))v=v*85+Z85.indexOf(c);const q=v%9;v=(v-q)/9;g+=`<circle cx="${(v-v%255)/255}" cy="${v%255}" r="${((q+.5)/9*r).toFixed(2)}"/>`}return`<svg viewBox="-7 -7 268 ${h+14}" aria-hidden="true">${g}</svg>`};
+const cover=(b,tag='')=>`<div class="cs"></div><div class="co le"><span>${b.n?'<i></i>'.repeat(b.n):icon(IC[b.ic])}</span></div>${tag}`;
 function page(i,left){const d=document.createElement('div');d.className='p'+(left?' l':'');if(i==-1){if(left){d.style.visibility='hidden';return d}d.className='p cv';d.innerHTML=cover(B);return d}
   const c=document.createElement('canvas');d.append(c);const q=P[i],h=q&&L[q[0]].h[q[1]];paper(c,q&&!q[1]&&!h.s?String(+L[q[0]].d.slice(8)):'');
   if(h?.s)d.insertAdjacentHTML('beforeend',`<img src="${h.s}" alt="scanned page" style="position:absolute;top:0;left:${h.o==2?'-100%':0};width:${h.o?200:100}%;height:100%;object-fit:contain"><div class="pn">${i+1}</div>`);
