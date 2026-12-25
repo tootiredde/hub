@@ -18,3 +18,4 @@ const N16=innerWidth>=860?20:16;
 // private inhalte holt nur die hülle (index.html) nach der anmeldung, die seiten lesen sie von dort
 const HUB=(()=>{try{for(let w=self;w!==w.parent;){w=w.parent;if(w.ttHub)return w.ttHub}}catch(e){}return null})();
 if(!HUB&&!$('mn'))location.replace('./');
+if(HUB?.inApp){document.documentElement.classList.add('inapp');document.documentElement.style.setProperty('--bb',HUB.bb+'px')}

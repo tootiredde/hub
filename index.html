@@ -20,13 +20,16 @@ iframe{flex:1;width:100%;border:0;display:block;position:relative;background:var
 .ld{position:fixed;top:50%;left:50%;translate:-50% 0;display:flex;gap:10px;z-index:-1}.ld i{width:10px;height:10px;border-radius:50%;background:var(--i);animation:ld 1.1s ease-in-out infinite alternate}
 #gt{flex:1;display:grid;place-content:center;justify-items:center;gap:20px;padding:0 24px 20vh;text-align:center}
 @keyframes ld{from{transform:scale(.35)}}
-#bk{position:absolute;left:16px;top:calc(8px + env(safe-area-inset-top));width:44px;padding:0}
+/* in der iphone-app: kopfzeile der unterseiten wie bei den fenstern der app; mit .bar liegt die leiste der app darüber */
+#ab{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 24px;font-size:13px;color:var(--m);position:relative;z-index:2}#ab b{font-weight:500}#ab button{padding:14px;margin:-14px}
+.bar .hb{display:none}.bar #ab{margin-top:20px}
 iframe.w{opacity:0}iframe.a{animation:rv .6s cubic-bezier(.2,.8,.2,1)}@keyframes rv{from{opacity:0;transform:translateY(12px)}}
 </style>
 </head>
 <body>
-<header class="hb"><button type="button" class="pill" id="bk" aria-label="back to home" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin:auto"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="lg" id="lg" aria-label="home"><span class="wm"></span></button>
+<header class="hb"><button type="button" class="lg" id="lg" aria-label="home"><span class="wm"></span></button>
 <nav class="sg" id="mn" hidden aria-label="hub"><u></u><a href="#home">home</a><a href="#projects">projects</a></nav></header>
+<div id="ab" hidden><b></b><button type="button">close</button></div>
 <main id="gt" hidden></main>
 <div class="ld" id="ld" aria-hidden="true"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -36,24 +39,30 @@ iframe.w{opacity:0}iframe.a{animation:rv .6s cubic-bezier(.2,.8,.2,1)}@keyframes
 // in der iphone-app: ohne tabs, alles geht über die karten auf home, die anmeldung kommt von der app
 const APP=window.webkit?.messageHandlers?.tt,P=['home','projects'];
 // nach zehn minuten pause neu laden, damit immer der neueste stand da ist; campaign ist live und behält angefangene eingaben
-if(APP){const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>6e5&&location.hash!='#campaign')location.reload()})}
+if(APP){const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>6e5&&location.hash!='#campaign')location.reload()});
+  // ttBar: so hoch liegt die untere leiste der app über der seite
+  document.body.classList.toggle('bar',!!window.ttBar)}
 // eigene seiten; alles andere (kalender, schritte, schlaf …) zeigt more.html
+// campaign im aussehen der app, die seite selbst bleibt im stil von tootired.de
+const CS=`:root,:root[data-theme]{color-scheme:${document.documentElement.style.colorScheme};--paper:light-dark(#f0f0f3,#0e0e0e);--ink:light-dark(#383838,#ececec);--mute:light-dark(#666,#8f8f8f);--line:light-dark(#dcdce0,#2b2b2b);--ph:light-dark(#e4e4e9,#1a1a1a);--red:light-dark(#c43e1c,#f2b705)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Helvetica,Arial,sans-serif}.wm{display:none}header{grid-template-columns:1fr auto;padding:0 24px}.intro h1,.grp h2{font-size:22px;letter-spacing:-.4px}.mu,.cnt,.side,.cap,.liste .sub{font-size:13px}button{min-height:44px}
+.side{flex-wrap:nowrap;justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding:0 24px}.side a{min-height:44px}.side a::before{border-radius:50%}main{padding:16px 24px ${(window.ttBar||0)+48}px}.ph,.bd{border-radius:8px}.dot{border-radius:50%}`;
 const T=['home','projects','journal','brain','campaign'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
 // oben nur home und projects; journal und brain gehen über ihre karten auf home auf
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
-const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=Math.max(0,P.indexOf(t));$('bk').hidden=!APP||t=='home';
+const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=Math.max(0,P.indexOf(t));$('ab').hidden=!APP||t=='home';$('ab').firstChild.textContent=n=='table'?'football':t=='more'?n:t;
   document.querySelectorAll('#mn a').forEach((a,j)=>a.toggleAttribute('aria-current',j==i));th.style.transform=`translateX(${i*100}%)`;
-  const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe');f.title=t;f.src=t=='campaign'?'/campaign/':t+'.html'+(n?'#'+n:'');const no=t=='campaign'?'.wm{visibility:hidden}':APP&&t=='more'?'#bk{display:none!important}':'';if(no)f.onload=()=>f.contentDocument.head.insertAdjacentHTML('beforeend',`<style>${no}</style>`);document.body.append(f)}
+  // neue seiten blenden weich ein, sobald sie geladen sind
+  const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe'),on=()=>{if(f.className=='w')f.className='a'};f.title=t;f.className='w';f.onanimationend=()=>f.className='';f.src=t=='campaign'?'/campaign/':t+'.html'+(n?'#'+n:'');
+    f.onload=()=>{if(t=='campaign')f.contentDocument.body.insertAdjacentHTML('beforeend',`<style>${CS}</style>`);on()};setTimeout(on,2500);document.body.append(f)}else if(da.hidden&&APP)da.className='a';
   // erst zeigen, dann umschalten: die kurven messen die breite ihrer karte
   for(const k in fr)fr[k].hidden=k!=t;if(da&&n!=null)try{const w=da.contentWindow;w.history.replaceState(null,'','#'+n);w.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}};
 // eigener eintrag im verlauf, damit „zurück“ von journal und brain nach home führt
 const open=(t,n)=>{show(t,n);if(location.hash!='#'+t)history.pushState(null,'','#'+t)};
 const h=()=>{const t=location.hash.slice(1);show(T.includes(t)||M.includes(t)?t:P[0])};
-const start=()=>{$('mn').hidden=!!APP;$('lg').onclick=$('bk').onclick=()=>open('home');
+const start=()=>{$('mn').hidden=!!APP;$('lg').onclick=$('ab').lastChild.onclick=()=>open('home');
   $('mn').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();open(a.hash.slice(1))}};
-  addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tt==='go')open(e.data.t,e.data.n)});addEventListener('hashchange',h);h();
-  // die erste seite blendet weich ein, sobald sie geladen ist
-  const f=Object.values(fr)[0],on=()=>{if(f.className=='w')f.className='a'};f.className='w';f.onanimationend=()=>f.className='';f.addEventListener('load',on);setTimeout(on,2500)};
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tt==='go')open(e.data.t,e.data.n)});addEventListener('hashchange',h);h();};
 // türschild: überschrift und knöpfe [text, aktion]
 const gate=(t,...b)=>{$('ld').hidden=true;$('gt').hidden=false;$('gt').innerHTML=`<h1 class="x">${esc(t)}</h1>${b.map(x=>`<button type="button" class="pill">${esc(x[0])}</button>`).join('')}<div class="s" id="ms" role="status"></div>`;$('gt').querySelectorAll('button').forEach((x,i)=>x.onclick=b[i][1])};
 const say=m=>$('ms').textContent=m;
@@ -68,16 +77,20 @@ const say=m=>$('ms').textContent=m;
       try{await au.signInWithCredential(auth,au.GoogleAuthProvider.credential(null,r.access_token));location.reload()}catch(e){say('sign in failed: '+(e.code||e.message))}}}).requestAccessToken()};
   if(!u)return APP?gate('connect google in settings',['try again',()=>location.reload()]):gate('tootired hub',['sign in with google',signIn]);
   // inhalte liegen im privaten bereich des angemeldeten kontos, niemand sonst kann sie lesen
-  const ref=k=>fs.doc(db,'private',u.uid,'data',k),rd=async k=>(await fs.getDoc(ref(k))).data();
+  const ref=k=>fs.doc(db,'private',u.uid,'data',k),rd=async k=>(await fs.getDoc(ref(k))).data(),T0=new Date().toLocaleDateString('sv');
   const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
     const{img,...x}=JSON.parse(await f.files[0].text());if(!x.N||!x.E||!x.D)throw Error('wrong file');
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
-  const[c,im,ap,hi,fy]=await Promise.all(['hub','hubimg','app','hist','flights'].map(rd));
+  const[c,im,ap,hi,fy,td]=await Promise.all(['hub','hubimg','app','hist','flights','todo'].map(rd));
   if(!c||location.hash=='#import')return gate(c?'import':'nothing here yet',['import file',put],['other account',signIn]);
-  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP};
-  // zahlen der kampagne für die karte auf home, frisch aus dem planer
-  if(APP)ttHub.cp=Promise.all(['proj_campaigns','proj_items'].map(n=>fs.getDocs(fs.collection(db,n)))).then(([a,b])=>{const cs=a.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.created||0)-(x.created||0)),k=cs[0],I=b.docs.map(d=>d.data()).filter(i=>i.campaign==k.id),n=(t,s)=>I.filter(i=>i.kind==t&&(!s||i.status==s)).length;
-    return{name:k.name,C:[['pictures',n('mood')],['pieces',n('piece')],['models',n('model')],['looks ready',n('outfit','fertig'),n('outfit')],['locations confirmed',n('location','bestätigt'),n('location')]]}}).catch(e=>(console.warn(e),null));
+  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}')};
+  // abgehakte to-dos (eigenes dokument, text → tag) bleiben bis zum abend stehen
+  ttHub.D.todos=ttHub.D.todos.filter(t=>!ttHub.done[t]||ttHub.done[t]==T0);
+  ttHub.tick=(t,on)=>{if(APP)APP.postMessage('tap');if(on)ttHub.done[t]=T0;else delete ttHub.done[t];return fs.setDoc(ref('todo'),{json:JSON.stringify(ttHub.done),at:fs.serverTimestamp()})};
+  // kampagnen für die karte auf home, frisch aus dem planer: erstes bild vom moodboard, tag und orte
+  if(APP)ttHub.cp=Promise.all(['proj_campaigns','proj_items'].map(n=>fs.getDocs(fs.collection(db,n)))).then(([a,b])=>{const I=b.docs.map(d=>d.data()).sort((x,y)=>(x.created||0)-(y.created||0));
+    return Promise.all(a.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,3).map(async k=>{const M=I.filter(i=>i.campaign==k.id),p=M.find(i=>i.kind=='mood'&&i.image);
+      return{name:k.name,date:k.date,loc:M.filter(i=>i.kind=='location'),img:p&&(await fs.getDoc(fs.doc(db,'proj_imgs',p.image))).data()?.d}}))}).catch(e=>(console.warn(e),null));
   // scans aus der app: fotos der heftseiten stehen im journal, bis der text abgetippt ist (done)
   ttHub.sc=fs.getDocs(fs.query(fs.collection(db,'private',u.uid,'scans'),fs.where('done','==',false))).then(s=>{const g={},E=ttHub.E;
     s.docs.sort((a,b)=>a.id<b.id?-1:1).forEach(d=>{const x=d.data();(g[x.day]??=[]).push({s:URL.createObjectURL(new Blob([x.img.toUint8Array()],{type:'image/jpeg'})),w:+x.w,h:+x.h})});

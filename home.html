@@ -33,10 +33,12 @@
 <script src="data.js"></script>
 <script>
 if(HUB){
-// in der iphone-app nur das, was die app selbst nicht hat
-if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>#sl,#st,#hab,#up,#gs,#src{display:none}#jr,#cp{order:-1}</style>');delete $('tn').dataset.go;$('cp').hidden=false;
-  const cp=c=>card('cp','campaign','',`<div class="b" style="margin-bottom:6px">${esc(c.name)}</div>${c.C.map(([l,n,m])=>row(l,m!=null?n+' of '+m:n)).join('')}`);cp({name:HUB.camp,C:HUB.C});HUB.cp.then(c=>c&&cp(c))}
 const{D,A,T,pd,days,plus,hm,cl,en,sh,num,last,sd,rh,sl,ss,hr,hd,hb,td,zd,ev,wo,now}=DT;
+// in der iphone-app nur das, was die app selbst nicht hat
+if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>header,#sl,#st,#hab,#up,#gs{display:none}#jr,#cp{order:-1}</style>');delete $('tn').dataset.go;$('cp').hidden=false;
+  const cp=C=>card('cp','campaign','',C.map(c=>{const n=c.date?days(c.date):-1;return`<div class="cq">${c.img?`<img src="${esc(c.img)}" alt="">`:'<div class="im"></div>'}<div class="w bl"><span class="g b">${esc(c.name)}</span><span class="s">${n>1?'in '+n+' days':n==1?'tomorrow':n==0?'today':''}</span></div>${c.date?`<div>${en(pd(c.date),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}</div>`:''}`
+    +c.loc.sort((a,b)=>(a.when||'~')<(b.when||'~')?-1:1).map(l=>`<div class="lo"><span class="s">${esc(l.when?l.when.slice(0,10)==c.date?l.when.slice(11,16).replace(/^0/,''):sh(l.when.slice(0,10)):'')}</span><span class="g">${esc(l.name.toLowerCase().replace(/^location \d+ */,''))}<span class="s">${esc((l.address||'').toLowerCase())}</span></span></div>`).join('')+'</div>'}).join(''));
+  cp([{name:HUB.camp,loc:[]}]);HUB.cp.then(C=>C?.length&&cp(C))}
 document.documentElement.style.setProperty('--lea',`url(${HUB.img.leather?.s})`);
 $('wd').textContent=en(now,{weekday:'long'});$('dt').textContent=en(now,{day:'numeric',month:'long'});
 if(A.at)$('src').textContent=`app data from ${en(new Date(A.at),{day:'numeric',month:'long'})}, ${cl(A.at)}`;
@@ -52,7 +54,7 @@ card('up','next two weeks',ev.length+' dates',`<div class="ds" style="margin:0;p
 if(FL&&FL.days.at(-1)>=T){const x=low(()=>1),y=low(x=>!x.v);
 card('fly',FL.to,'one way, in €',`<div><div class="w bl"><span class="g b">${eur(x)}</span>${y?`<span class="s"${y.p<FL.deal?' style="color:var(--r)"':''}>direct from ${eur(y)}</span>`:''}</div><div class="s dk">${en(pd(x.d),{weekday:'long',day:'numeric',month:'long'})}</div><div class="s">${way(x)}</div><div class="s dk">${via(x)}</div></div>${fare(()=>1,x.d)}`)}else card('fly','flights','','<div class="b">search a flight</div>');
 const jc=()=>{const J=HUB.E.at(-1);card('jr','journal',en(pd(J.d),{day:'numeric',month:'long'}),`<span class="nb"></span><span class="g"><span class="b">${esc(J.t)}</span><span class="s cp">${esc(J.s)}</span></span>`)};jc();HUB.sc?.then(n=>n&&jc());
-const gl=(A.goals||[]).filter(g=>!g.reached);card('gs','goals',gl.length+' open',gl.map(g=>goalRow(g,gv(g,g.current))).join(''),1);card('tn','to do',D.todos.length+' open',D.todos.map(todo).join(''),1);
+const gl=(A.goals||[]).filter(g=>!g.reached);card('gs','goals',gl.length+' open',gl.map(g=>goalRow(g,gv(g,g.current))).join(''),1);todos('tn',D.todos);
 let lg='bundesliga',F={},off;try{lg=localStorage.getItem('tt-liga')||lg}catch(e){}if(!LG[lg])lg='bundesliga';
 const fb=()=>card('fb',Object.keys(LG).map(l=>`<button type="button" aria-pressed="${l==lg}">${l}</button>`).join(''),'',table(F[lg],off),1);league((f,o)=>{F=f;off=o;fb()});
 // jede karte öffnet ihre seite

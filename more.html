@@ -66,7 +66,7 @@ const V={
   put('goals',o.length+' open, '+r.length+' reached',['go'],['re'],['tn','last']);
   card('go','open','',o.map(x=>goalRow(x,`${gv(x,x.current)} of ${gv(x,x.target)}`)).join(''),1);
   card('re','reached','',r.map(x=>goalRow(x,x.deadline?sh(x.deadline):gv(x,x.target))).join('')+(A.lifts||[]).map(l=>row(esc(l.ex),`${l.kg} kg × ${l.reps}`)).join(''),1);
-  card('tn','to do',D.todos.length+' open',D.todos.map(todo).join(''),1)},
+  todos('tn',D.todos)},
  flights(){const find=()=>{$('hx').innerHTML=`<form><input name="a" aria-label="from" placeholder="from" required value="${esc(fq.a)}"><input name="b" aria-label="to" placeholder="to" required value="${esc(fq.b)}"><input name="d" type="date" aria-label="day" required min="${T}" value="${fq.d}"><button class="pill">search</button></form>`;const f=$('hx').firstChild;f.oninput=e=>fq[e.target.name]=e.target.value;
    f.onsubmit=e=>{e.preventDefault();open('https://www.google.com/travel/flights?hl=en&gl=DE&curr=EUR&q='+encodeURIComponent(`flights from ${fq.a} to ${fq.b} on ${fq.d} one way`),'_blank','noopener')}};
   if(!FL){put('flights','search any route');return find()}
