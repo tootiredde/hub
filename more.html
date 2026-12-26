@@ -62,6 +62,9 @@ const V={
   card('td','today',t.length+' of '+hb.length,dots(hb.length?t.length/hb.length:0,'i',16)+`<div style="margin-top:14px">${hb.map(h=>habit(h,hd[T]?.has(h.id))).join('')}</div>`);
   card('al','all habits','since '+sh(hs),`<div class="b">${hr} days</div>${field()}`);
   hb.forEach((h,i)=>{let c=0;for(let k=0;k<n;k++)c+=did(plus(hs,k),h.id);card('hb'+i,esc(h.name),hd[T]?.has(h.id)?'done today':'open today',`<div class="b">${c} days</div>${field(h.id)}`)})},
+ // mail: oben die nächsten drei to-dos als kleine karte, darunter das postfach
+ mail(){put('mail','',['ts','last'],['ms','w2']);main.style.gridAutoRows='auto';let re;const ts=()=>{const o=D.todos.filter(t=>!HUB.done[t]);card('ts','to do',o.length+' open',o.slice(0,3).map(todo).join('')+(o.length>3?`<div class="s">${o.length-3} more</div>`:o.length?'':'<p class="s">all done</p>'))};
+  $('ts').dataset.go='todo';$('ts').onclick=e=>{const b=e.target.closest('.tk');if(b)hak(b.dataset.t,()=>{ts();re()});else if(!e.target.closest('a'))go('todo')};ts();re=post('ms',ts)},
  todo(){put('to do','',['tn','last']);main.style.gridAutoRows='auto';todos('tn',D.todos);$('tn').querySelector('.sc').style.maxHeight='none'},
  goals(){const g=A.goals||[],o=g.filter(x=>!x.reached),r=g.filter(x=>x.reached);
   put('goals',o.length+' open, '+r.length+' reached',['go'],['re'],['tn','last']);
