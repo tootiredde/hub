@@ -16,8 +16,7 @@
 <section id="bn" data-go="brain" aria-label="brain"><iframe src="brain.html#mini" title="brain"></iframe></section>
 <header><div><div class="b" id="wd"></div><h1 class="x" id="dt"></h1><div class="s" id="src" style="margin-top:4px"></div></div></header>
 <main class="app home">
-<style>#jr .bd{display:flex;align-items:center;gap:22px;width:100%}#fb :is(td,th):nth-child(3){width:52px}.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:inherit;grid-column:1/-1}.tri .bd{padding-bottom:20px}@media(min-width:700px){#fly{grid-column:1/-1}.app.home{gap:28px}}@media(min-width:700px) and (max-width:1039px){#jr{order:1}#fb{order:2}}</style>
-<div class="tri"><section class="k" id="sl" data-go="sleep"></section><section class="k" id="st" data-go="steps"></section><section class="k" id="hab" data-go="habits"></section></div>
+<style>#jr .bd{display:flex;align-items:center;gap:22px;width:100%}#fb :is(td,th):nth-child(3){width:52px}@media(min-width:700px){#fly{grid-column:1/-1}.app.home{gap:28px}}@media(min-width:700px) and (max-width:1039px){#jr{order:1}#fb{order:2}}</style>
 <section class="k" id="tdo" data-go="todo"></section>
 <section class="k" id="up" data-go="calendar"></section>
 <style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.nb::after{content:'';position:absolute;top:calc(50% - 2px);left:calc(54.5% - 2px);width:4px;height:4px;border-radius:50%;background:#d6d6d3;box-shadow:-9px 0 #d6d6d3,9px 0 #d6d6d3}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
@@ -36,16 +35,13 @@
 if(HUB){
 const{D,A,T,pd,days,plus,hm,cl,en,sh,num,last,sd,rh,sl,ss,hr,hd,hb,td,zd,ev,wo,now}=DT;
 // in der iphone-app nur das, was die app selbst nicht hat
-if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>header,.tri,#up{display:none}#jr,#cp{order:-1}#tdo{order:-2}</style>');$('cp').hidden=false;
+if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>header,#up{display:none}#jr,#cp{order:-1}#tdo{order:-2}</style>');$('cp').hidden=false;
   const cp=C=>card('cp','campaign','',C.map(c=>{const n=c.date?days(c.date):-1;return`<div class="cq">${c.img?`<img src="${esc(c.img)}" alt="">`:'<div class="im"></div>'}<div class="w bl"><span class="g b">${esc(c.name)}</span><span class="s">${n>1?'in '+n+' days':n==1?'tomorrow':n==0?'today':''}</span></div>${c.date?`<div>${en(pd(c.date),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}</div>`:''}`
     +c.loc.sort((a,b)=>(a.when||'~')<(b.when||'~')?-1:1).map(l=>`<div class="lo"><span class="s">${esc(l.when?l.when.slice(0,10)==c.date?l.when.slice(11,16).replace(/^0/,''):sh(l.when.slice(0,10)):'')}</span><span class="g">${esc(l.name.toLowerCase().replace(/^location \d+ */,''))}<span class="s">${esc((l.address||'').toLowerCase())}</span></span></div>`).join('')+'</div>'}).join(''));
   cp([{name:HUB.camp,loc:[]}]);HUB.cp.then(C=>C?.length&&cp(C))}
 document.documentElement.style.setProperty('--lea',`url(${HUB.img.leather?.s})`);
 $('wd').textContent=en(now,{weekday:'long'});$('dt').textContent=en(now,{day:'numeric',month:'long'});
 if(A.at)$('src').textContent=`app data from ${en(new Date(A.at),{day:'numeric',month:'long'})}, ${cl(A.at)}`;
-// oben nur drei zahlen, alles weitere auf ihren seiten
-const on=h=>hd[T]?.has(h.id),done=hb.filter(on).length,z3=(i,a,v,p)=>card(i,a,'',`<div class="b">${v}</div>${dots(p,'i',innerWidth<700?7:12)}`);
-z3('sl','sleep',hm(sl[zd].min),sl[zd].min/D.need);z3('st','steps',num(sd[td]),sd[td]/1e4);z3('hab','habits',`${done} of ${hb.length}`,hb.length?done/hb.length:0);
 // wichtige mails: absender, postfach, worum es geht (r = wie wichtig); was in der to-do-liste abgehakt ist, fällt raus
 const ml=Object.values(HUB.mail).filter(m=>!HUB.done[m.t]).sort((a,b)=>a.r-b.r);
 // wie ein postfach am computer: menü zeigt die postfächer, suche filtert, kästchen hakt das to-do ab, voller stern = die drei wichtigsten (b betreff, a angekommen)
