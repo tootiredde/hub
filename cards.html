@@ -15,7 +15,12 @@ input{font:inherit;font-size:16px;width:100%;color:var(--i);background:none;bord
 .face{position:relative;aspect-ratio:63/88;border-radius:4.6%/3.3%;background:var(--c);box-shadow:6px 6px 14px var(--d),-6px -6px 14px var(--h);overflow:hidden;margin-bottom:10px;transition:transform .2s}
 .face>*{position:absolute;inset:0;width:100%;height:100%}.face img{object-fit:cover}.face .s{inset:auto 0 10%;height:auto;text-align:center;font-size:12px}
 @media(hover:hover){.tile:hover .face{transform:translateY(-3px)}}
-#big{width:min(74%,300px);margin:8px auto 12px}
+#big{width:min(74%,300px);margin:8px auto 12px;touch-action:none;cursor:grab;transform:perspective(900px) rotateX(calc(var(--y,0)*-16deg)) rotateY(calc(var(--x,0)*20deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-select:none}#big.on{transition:none;cursor:grabbing}#big img{pointer-events:none}
+/* folie, glitzer und lichtfleck wandern mit der neigung (--x, --y von -1 bis 1) */
+.fo,.gz,.gl{pointer-events:none;opacity:var(--o,0);transition:opacity .4s}
+.fo{background:repeating-linear-gradient(115deg,#ff7a8a 0 6%,#ffe27a 12%,#8dffb0 18%,#7adcff 24%,#b79aff 30%,#ff7a8a 36%);background-size:260% 260%;background-position:calc(50% + var(--x,0)*45%) calc(50% + var(--y,0)*45%);mix-blend-mode:color-dodge;opacity:calc(var(--o,0)*.34)}
+.gz{background:var(--gz);background-size:150px 150px;mix-blend-mode:color-dodge;-webkit-mask:repeating-linear-gradient(115deg,#000 0 5%,transparent 11% 17%,#000 22%) calc(50% + var(--x,0)*70%) calc(50% + var(--y,0)*70%)/220% 220%;mask:repeating-linear-gradient(115deg,#000 0 5%,transparent 11% 17%,#000 22%) calc(50% + var(--x,0)*70%) calc(50% + var(--y,0)*70%)/220% 220%}
+.gl{background:radial-gradient(circle at calc(50% + var(--x,0)*50%) calc(50% + var(--y,0)*50%),#ffffff8c,#fff0 55%);mix-blend-mode:soft-light}
 .st button{width:44px;text-align:center;border-radius:50%;font-size:20px;font-weight:300;box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h)}
 @media(min-width:860px){.de{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start}#big{width:100%}}
 </style>
@@ -26,7 +31,7 @@ input{font:inherit;font-size:16px;width:100%;color:var(--i);background:none;bord
 <script src="dot.js"></script>
 <script>
 if(HUB){
-const A=$('m'),LA={de:'german',ja:'japanese',en:'english'},CO=['near mint','moderately played','heavily played','damaged'],API='https://api.tcgdex.net/v2/';
+const A=$('m'),LA={de:'german',ja:'japanese',en:'english','zh-cn':'chinese'},CO=['near mint','moderately played','heavily played','damaged'],API='https://api.tcgdex.net/v2/';
 const eu=v=>'€'+v.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}),sh=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
 const K=()=>HUB.cards||{c:[],h:{}},own=()=>K().c.map((k,i)=>({...k,i})).filter(k=>k.q>0),sum=L=>L.reduce((a,k)=>a+cardVal(k)*k.q,0),cnt=L=>L.reduce((a,k)=>a+k.q,0),n1=n=>n+(n==1?' card':' cards');
 // abnutzung liegt als zeichnung über dem bild: 0 near mint … 3 damaged, je karte anders
@@ -40,13 +45,14 @@ const wear=(lv,seed)=>{let z=(seed*7919+13)%2147483647;const R=()=>(z=(z*16807)%
   return`<svg viewBox="0 0 63 88" preserveAspectRatio="none" fill="none" aria-hidden="true">${o}</svg>`};
 // ohne bild (alte promos) bleibt eine halftone-scheibe
 const dot0=(()=>{let o='';disc(20,3.4,(x,y,r)=>o+=`<circle cx="${(31.5+x).toFixed(1)}" cy="${(38+y).toFixed(1)}" r="${r.toFixed(2)}"/>`);return`<svg viewBox="0 0 63 88" fill="currentColor" aria-hidden="true">${o}</svg>`})();
-const img=u=>String(u||'').startsWith('https://assets.tcgdex.net/')?u:'';
-const face=(k,q='low',id='')=>`<div class="face" ${id}>${dot0}<span class="s">${esc(k.nr)}</span>${img(k.im)?`<img src="${esc(k.im)}/${q}.webp" alt="" loading="lazy" onerror="this.remove()">`:''}${wear(k.co||0,(k.i??0)+1)}</div>`;
-const src=k=>k.own?'my price':!k.co&&k.cm?'cardmarket trend':k.cp?'collectr price, dec 26':'no price yet';
+const face=(k,q='low',id='')=>`<div class="face" ${id}>${dot0}<span class="s">${esc(k.nr)}</span>${k.im?`<img src="${esc(cardImg(k.im,q=='high'))}" alt="" loading="lazy" onerror="this.remove()">`:''}${wear(k.co||0,(k.i??0)+1)}${id?'<b class="fo"></b><b class="gz"></b><b class="gl"></b>':''}</div>`;
+// quelle des preises mit link: eigene angabe (ps, u), sonst das cardmarket-produkt, sonst die suche dort
+const src=k=>{const w=k.own?'my price':(k.m?.[cardIx(k)]?['cheapest offer on cardmarket','cardmarket trend','cardmarket 30-day average'][cardIx(k)]:k.cp?'collectr, us price':'no price yet'),u=k.u||(k.ip?'https://www.cardmarket.com/en/Pokemon/Products?idProduct='+k.ip:'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString='+encodeURIComponent(k.n.replace(/ \(.*/,'')));
+  return`${esc(w)}<br><a href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0;text-decoration:underline;color:var(--i)">${k.u||k.ip?'open on cardmarket':'search on cardmarket'}</a>`};
 const st={tab:'cards',sort:'value',set:'',q:'',la:'de'};let op=null,y0=0,hits=[];
 const seg=(g,o,v,t=x=>x)=>`<div class="sg" data-g="${g}">${o.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x==v}">${t(x)}</button>`).join('')}</div>`;
-// verlauf: ein wert je karte und tag, den schreibt die hülle beim ersten öffnen am tag
-const hero=(v,s,at)=>{const D=Object.keys(K().h).sort().slice(-90),a=D.map(at);return`<section class="k"><div class="x" style="font-variant-numeric:tabular-nums">${eu(v)}</div><div class="s">${s}</div>${a.length>1?curve(a,0,sh(D[0]),sh(D.at(-1)),Math.max(280,Math.min(A.clientWidth,1040)-(op!=null&&innerWidth>=860?412:64)),120,Math.min(...a)-(Math.max(...a)-Math.min(...a)||1)*.4):'<p class="s" style="margin-top:12px">the curve starts tomorrow, one point a day.</p>'}</section>`};
+// verlauf: ein wert je karte und tag, den schreibt die hülle beim ersten öffnen am tag. gezeigt werden höchstens 16 punkte aus einem halben jahr
+const hero=(v,s,at)=>{const D=(d=>d.length>16?Array.from({length:16},(_,i)=>d[Math.round(i*(d.length-1)/15)]):d)(Object.keys(K().h).sort().slice(-180)),a=D.map(at);return`<section class="k"><div class="x" style="font-variant-numeric:tabular-nums">${eu(v)}</div><div class="s">${s}</div>${a.length>1?curve(a,0,sh(D[0]),sh(D.at(-1)),Math.max(280,Math.min(A.clientWidth,1040)-(op!=null&&innerWidth>=860?412:64)),120,Math.min(...a)-(Math.max(...a)-Math.min(...a)||1)*.4):'<p class="s" style="margin-top:12px">the curve starts tomorrow, one point a day.</p>'}</section>`};
 const tile=k=>`<button type="button" class="tile" data-o="${k.i}">${face(k)}<span class="w"><span class="g">${esc(k.n)}</span>${k.q>1?`<span class="s">×${k.q}</span>`:''}</span><span class="w"><span class="g">${eu(cardVal(k))}</span><span class="s">${LA[k.la]}</span></span>${k.co?`<span class="s dn" style="display:block">${CO[k.co]}</span>`:''}</button>`;
 const hit=(k,q)=>q.toLowerCase().split(/\s+/).every(w=>(k.n+' '+(k.g||'')+' '+k.s+' '+k.nr).toLowerCase().includes(w));
 const list=()=>own().filter(k=>(!st.set||k.s==st.set)&&hit(k,st.q)).sort({value:(a,b)=>cardVal(b)-cardVal(a),name:(a,b)=>a.n.localeCompare(b.n),set:(a,b)=>a.s.localeCompare(b.s)||cardVal(b)-cardVal(a)}[st.sort]).map(tile).join('')||'<p class="s">no card found</p>';
@@ -56,11 +62,17 @@ const V={
   add(){return`<h2 class="b">add a card</h2>${seg('la',['de','ja','en'],st.la,x=>LA[x])}<input id="aq" type="search" aria-label="find a card" placeholder="${st.la=='ja'?'japanese name and number':'name, and number if you like'}"><p class="s" id="as" role="status"></p><div class="gr" id="ag"></div>`}};
 const detail=k=>`<div class="w"><h1 class="b g">${esc(k.n)}</h1><button type="button" data-close style="padding:0 4px">close</button></div><div class="de">${face(k,'high','id="big"')}<div class="col">${hero(cardVal(k),src(k),d=>K().h[d][k.i]||0)}
   <section class="k"><div class="w st"><span class="g">in my collection</span><button type="button" data-n="-1" aria-label="one less">−</button><span class="b" style="width:32px;text-align:center">${k.q}</span><button type="button" data-n="1" aria-label="one more">+</button></div>
-  <div class="s" style="margin:16px 0 8px">language</div>${seg('kla',['de','ja','en'],k.la,x=>LA[x])}<div class="s" style="margin:16px 0 8px">condition</div>${seg('kco',[0,1,2,3],k.co,x=>['near mint','moderate','heavy','damaged'][x])}
+  <div class="s" style="margin:16px 0 8px">language</div>${seg('kla',['de','ja','en','zh-cn'],k.la,x=>LA[x])}<div class="s" style="margin:16px 0 8px">condition</div>${seg('kco',[0,1,2,3],k.co,x=>['near mint','moderate','heavy','damaged'][x])}
   <label class="w" for="op" style="margin-top:16px"><span class="g">my price<span class="s" style="display:block">empty: automatic</span></span><input id="op" inputmode="decimal" value="${k.own?k.own.toFixed(2):''}" placeholder="${cardVal(k).toFixed(2)}" style="width:120px;text-align:right"></label></section>
   <section class="k">${[['set',k.s],['number',k.nr],['print',k.pr]].map(([a,b])=>`<div class="w row"><span class="g">${a}</span><span>${esc(b)}</span></div>`).join('')}</section><p class="s" id="es" role="status"></p></div></div>`;
+// karte neigen mit finger oder maus
+const tilt=()=>{const b=$('big');if(!b)return;let z=9;const R=()=>(z=(z*16807)%2147483647)/2147483647;
+  b.style.setProperty('--gz',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="#fff">${Array.from({length:150},()=>`<circle cx="${(R()*150).toFixed(1)}" cy="${(R()*150).toFixed(1)}" r="${(.3+R()*R()*1.3).toFixed(2)}" opacity="${(.4+R()*.6).toFixed(2)}"/>`).join('')}</svg>`)}")`);
+  const set=(x,y,o)=>{const c=v=>Math.max(-1,Math.min(1,v)).toFixed(3);b.style.setProperty('--x',c(x));b.style.setProperty('--y',c(y));b.style.setProperty('--o',o)};let r;
+  const mv=e=>{r??=b.getBoundingClientRect();b.classList.add('on');set((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1,1)},off=()=>{r=null;b.classList.remove('on');set(0,0,0)};
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);mv(e)};b.onpointermove=mv;b.onpointerup=e=>{if(e.pointerType!='mouse')off()};b.onpointerleave=b.onpointercancel=off};
 const draw=()=>{A.innerHTML=op!=null?detail({...K().c[op],i:op}):seg('tab',['cards','sets','add'],st.tab)+V[st.tab]();
-  const q=$('q');if(q){q.value=st.q;q.oninput=()=>{st.q=q.value;$('gr').innerHTML=list()}}
+  tilt();const q=$('q');if(q){q.value=st.q;q.oninput=()=>{st.q=q.value;$('gr').innerHTML=list()}}
   const o=$('op');if(o)o.onchange=()=>edit(k=>{const v=parseFloat(o.value.replace(',','.'));k.own=v>0?v:0});
   const a=$('aq');if(a){let t;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>find(a.value.trim()),400)}}};
 // jede änderung liest erst den neuesten stand, damit handy und mac sich nichts überschreiben
@@ -70,7 +82,7 @@ const find=async s=>{const ge=$('ag'),as=$('as'),m=s.match(/^(.*?)\s*(\d+)?(?:\/
     as.textContent=hits.length?'tap a card to add it':'nothing found';ge.innerHTML=hits.map((c,i)=>`<button type="button" class="tile" data-h="${i}">${face({im:c.image,nr:c.localId,i})}<span class="g">${esc(c.name)}</span> <span class="s">${esc(c.id)}</span></button>`).join('')}catch(e){as.textContent='search did not load, try again'}};
 const add=async i=>{const h=hits[i],l=st.la,as=$('as');as.textContent='adding '+h.name;
   try{const c=await(await fetch(`${API}${l}/cards/${encodeURIComponent(h.id)}`)).json(),p=(c.variants_detailed||[]).map(v=>v.pricing?.cardmarket).find(Boolean)||c.pricing?.cardmarket,id=l+':'+c.id;
-    await HUB.editCards(x=>{const e=x.c.find(k=>k.p==id&&!k.co);if(e)e.q++;else x.c.push({n:c.name,s:c.set.name,nr:c.localId,la:l,co:0,pr:c.variants?.holo?'holo':'normal',q:1,cp:0,cm:p?.trend||0,im:c.image||'',p:id,ip:p?.idProduct||0})});as.textContent=c.name+' added'}catch(e){as.textContent='not added, try again'}};
+    await HUB.editCards(x=>{const e=x.c.find(k=>k.p==id&&!k.co);if(e)e.q++;else x.c.push({n:c.name,s:c.set.name,nr:c.localId,la:l,co:0,pr:c.variants?.holo?'holo':'normal',q:1,cp:0,m:p?[p.low||0,p.trend||0,p.avg30||0]:null,im:c.image||'',p:id,ip:p?.idProduct||0})});as.textContent=c.name+' added'}catch(e){as.textContent='not added, try again'}};
 A.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,g=t.parentNode.dataset.g;
   if(g=='kla')return edit(k=>k.la=d.v);if(g=='kco')return edit(k=>k.co=+d.v);
   if(g){st[g]=d.v;if(g=='tab'){st.set='';st.q=''}return draw()}

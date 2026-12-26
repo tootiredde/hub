@@ -93,9 +93,9 @@ const say=m=>$('ms').textContent=m;
   ttHub.tick=(t,on)=>{if(APP)APP.postMessage('tap');if(on)ttHub.done[t]=T0;else delete ttHub.done[t];return fs.setDoc(ref('todo'),{json:JSON.stringify(ttHub.done),at:fs.serverTimestamp()})};
   // karten: c = sammlung, h = wert je karte und tag. ändern geht immer über den neuesten stand
   ttHub.editCards=async f=>{const r=ref('cards');ttHub.cards=await fs.runTransaction(db,async t=>{const K=JSON.parse((await t.get(r)).data().json);f(K);t.set(r,{json:JSON.stringify(K),at:fs.serverTimestamp()});return K})};
-  // einmal am tag die cardmarket-trendpreise über tcgdex holen; zählt nur, wenn das produkt noch dasselbe ist
-  if(ttHub.cards&&!ttHub.cards.h[T0])ttHub.cu=(async()=>{const P={};let ok=0;await Promise.all([...new Set(ttHub.cards.c.filter(k=>k.p&&k.ip).map(k=>k.p))].map(async p=>{try{const[l,id]=p.split(':'),r=await fetch(`https://api.tcgdex.net/v2/${l}/cards/${id}`);if(!r.ok)return;const c=await r.json();P[p]=[c.pricing?.cardmarket,...(c.variants_detailed||[]).map(v=>v.pricing?.cardmarket)].filter(Boolean);ok++}catch(e){}}));
-    if(!ok)return 0;await ttHub.editCards(K=>{K.c.forEach(k=>{const x=(P[k.p]||[]).find(x=>x.idProduct==k.ip),v=x&&(k.rv?x['trend-holo']:x.trend);if(v>0)k.cm=v});K.h[T0]=K.c.map(k=>+cardVal(k).toFixed(2))});return ok})().catch(e=>(console.warn(e),0));
+  // einmal am tag die öffentliche preisliste von cardmarket holen (tägliche kopie auf github, alle sprachen und zustände zusammen); fehlt sie, bleiben die alten preise
+  if(ttHub.cards&&!ttHub.cards.h[T0])ttHub.cu=(async()=>{const r=await fetch('https://raw.githubusercontent.com/ZyzyThePizi/pokemon-price-data/HEAD/prices/latest.json');if(!r.ok)return 0;
+    const P=new Map((await r.json()).rows.map(x=>[x[0],x]));await ttHub.editCards(K=>{K.c.forEach(k=>{const x=P.get(k.ip);if(!x)return;const[l,t,,,s]=k.rv?[x[6],x[7],0,0,x[8]]:x.slice(1);k.m=[l||0,(t||0)<(s||0)/10?s:t||0,s||0]});K.h[T0]=K.c.map(k=>+cardVal(k).toFixed(2))});return 1})().catch(e=>(console.warn(e),0));
   // kampagnen für die karte auf home, frisch aus dem planer: erstes bild vom moodboard, tag und orte
   if(APP)ttHub.cp=Promise.all(['proj_campaigns','proj_items'].map(n=>fs.getDocs(fs.collection(db,n)))).then(([a,b])=>{const I=b.docs.map(d=>d.data()).sort((x,y)=>(x.created||0)-(y.created||0));
     return Promise.all(a.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,3).map(async k=>{const M=I.filter(i=>i.campaign==k.id),p=M.find(i=>i.kind=='mood'&&i.image);
