@@ -16,9 +16,8 @@
 <section id="bn" data-go="brain" aria-label="brain"><iframe src="brain.html#mini" title="brain"></iframe></section>
 <header><div><div class="b" id="wd"></div><h1 class="x" id="dt"></h1><div class="s" id="src" style="margin-top:4px"></div></div></header>
 <main class="app home">
-<style>#jr .bd{display:flex;align-items:center;gap:22px;width:100%}#fb :is(td,th):nth-child(3){width:52px}@media(min-width:700px){#fly{grid-column:1/-1}.app.home{gap:28px}}@media(min-width:700px) and (max-width:1039px){#jr{order:1}#fb{order:2}}</style>
+<style>#jr .bd{display:flex;align-items:center;gap:22px;width:100%}#fb :is(td,th):nth-child(3){width:52px}@media(min-width:700px){#fly{grid-column:1/-1}.app.home{gap:28px}}@media(min-width:700px) and (max-width:1039px){#fb{grid-column:1/-1}}@media(min-width:1040px){#tdo{grid-column:span 2}}</style>
 <section class="k" id="tdo" data-go="mail"></section>
-<section class="k" id="up" data-go="calendar"></section>
 <style>.nb{flex:none;position:relative;width:118px;height:170px;margin-left:2px;border-radius:3px 9px 9px 3px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%,rgba(0,0,0,.3)),var(--lea,none) 0 0/150px;box-shadow:3px 3px 0 light-dark(#dddcd7,#333),5px 5px 0 #161616,10px 14px 22px var(--d)}.nb::before{content:'';position:absolute;inset:0 auto 0 9%;width:1px;background:rgba(0,0,0,.6);box-shadow:1px 0 0 rgba(255,255,255,.12)}.nb::after{content:'';position:absolute;top:calc(50% - 2px);left:calc(54.5% - 2px);width:4px;height:4px;border-radius:50%;background:#d6d6d3;box-shadow:-9px 0 #d6d6d3,9px 0 #d6d6d3}.cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;margin-top:6px}</style>
 <section class="k" id="jr" data-go="journal"></section>
 <section class="k" id="fly" data-go="flights"></section>
@@ -35,7 +34,7 @@
 if(HUB){
 const{D,A,T,pd,days,plus,hm,cl,en,sh,num,last,sd,rh,sl,ss,hr,hd,hb,td,zd,ev,wo,now}=DT;
 // in der iphone-app nur das, was die app selbst nicht hat
-if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>header,#up{display:none}#jr,#cp{order:-1}#tdo{order:-2}</style>');$('cp').hidden=false;
+if(HUB.inApp){document.head.insertAdjacentHTML('beforeend','<style>header{display:none}#jr,#cp{order:-1}#tdo{order:-2}</style>');$('cp').hidden=false;
   const cp=C=>card('cp','campaign','',C.map(c=>{const n=c.date?days(c.date):-1;return`<div class="cq">${c.img?`<img src="${esc(c.img)}" alt="">`:'<div class="im"></div>'}<div class="w bl"><span class="g b">${esc(c.name)}</span><span class="s">${n>1?'in '+n+' days':n==1?'tomorrow':n==0?'today':''}</span></div>${c.date?`<div>${en(pd(c.date),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}</div>`:''}`
     +c.loc.sort((a,b)=>(a.when||'~')<(b.when||'~')?-1:1).map(l=>`<div class="lo"><span class="s">${esc(l.when?l.when.slice(0,10)==c.date?l.when.slice(11,16).replace(/^0/,''):sh(l.when.slice(0,10)):'')}</span><span class="g">${esc(l.name.toLowerCase().replace(/^location \d+ */,''))}<span class="s">${esc((l.address||'').toLowerCase())}</span></span></div>`).join('')+'</div>'}).join(''));
   cp([{name:HUB.camp,loc:[]}]);HUB.cp.then(C=>C?.length&&cp(C))}
@@ -43,9 +42,6 @@ document.documentElement.style.setProperty('--lea',`url(${HUB.img.leather?.s})`)
 $('wd').textContent=en(now,{weekday:'long'});$('dt').textContent=en(now,{day:'numeric',month:'long'});
 if(A.at)$('src').textContent=`app data from ${en(new Date(A.at),{day:'numeric',month:'long'})}, ${cl(A.at)}`;
 post('tdo');
-// nächste 14 tage als punktlinie: großer punkt = termin, rot = wichtig
-card('up','next two weeks',ev.length+' dates',`<div class="ds" style="margin:0;padding:4px 0 10px;position:sticky;top:0;background:var(--c)" aria-hidden="true">${Array.from({length:14},(_,i)=>{const e=ev.filter(x=>days(x.d)==i),z=e.length?12:4;return`<span><i style="width:${z}px;height:${z}px;background:var(--${e.length?e.length==1&&e[0].imp?'r':'i':'n'})"></i></span>`}).join('')}</div>`
- +ev.slice(0,4).map(e=>{const n=days(e.d);return`<div class="w ro bl" style="gap:12px"><span class="g">${esc(e.t)}</span><span class="s" style="white-space:nowrap${e.imp&&n<2?';color:var(--r)':''}">${n==0?'today':n==1?'tomorrow':sh(e.d)}${e.m&&n<2?' '+hm(e.m):''}</span></div>`}).join(''));
 // flüge: der günstigste als boarding pass, unten je tag eine punktsäule (hoch = teuer); nach dem letzten tag bleibt nur die suche
 const PL='b03d03a13c15e14b23d25f24c34e35g34d45f45h44c53e55g55i55164362d63f65h65j65072275473e74g75i75k75183385583f85h85j85l85294495694893a94c94e94g95i95k95m95o94q94s94u94w933a55a57a59a5ba5da5fa5ha5ja5la5na5pa5ra5ta5va5xa5za22b44b56b48b3ab4cb4eb4gb5ib5kb5mb5ob4qb4sb4ub4wb31c33c55c3fc5hc5jc5lc50d22d54d3ed4gd5id5kd51e43e2de3fe5he5je5cf3ef5gf5if5dg5fg5hg4ch4eh5gh4bi3di5fi4aj3cj5ej4bk3dk3';
 if(FL&&FL.days.at(-1)>=T){const x=low(()=>1),y=low(x=>!x.v);
