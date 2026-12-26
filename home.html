@@ -46,7 +46,9 @@ if(A.at)$('src').textContent=`app data from ${en(new Date(A.at),{day:'numeric',m
 // oben nur drei zahlen, alles weitere auf ihren seiten
 const on=h=>hd[T]?.has(h.id),done=hb.filter(on).length,z3=(i,a,v,p)=>card(i,a,'',`<div class="b">${v}</div>${dots(p,'i',innerWidth<700?7:12)}`);
 z3('sl','sleep',hm(sl[zd].min),sl[zd].min/D.need);z3('st','steps',num(sd[td]),sd[td]/1e4);z3('hab','habits',`${done} of ${hb.length}`,hb.length?done/hb.length:0);
-todos('tdo',D.todos,4);
+// wichtige mails: absender, postfach, worum es geht (r = wie wichtig); was in der to-do-liste abgehakt ist, fällt raus
+const ml=Object.values(HUB.mail).filter(m=>!HUB.done[m.t]).sort((a,b)=>a.r-b.r);
+card('tdo','mail',ml.length+' important',ml.slice(0,4).map(m=>`<div class="ml"><div class="w bl"><span class="g">${esc(m.s)} <span class="s">to ${esc(m.f)}</span></span>${m.d?`<span class="s"${soon(m.d)}>${due(m.d)}</span>`:''}</div><div class="s">${esc(m.x)}</div></div>`).join('')||'<p class="s">no important mail</p>');
 // nächste 14 tage als punktlinie: großer punkt = termin, rot = wichtig
 card('up','next two weeks',ev.length+' dates',`<div class="ds" style="margin:0;padding:4px 0 10px;position:sticky;top:0;background:var(--c)" aria-hidden="true">${Array.from({length:14},(_,i)=>{const e=ev.filter(x=>days(x.d)==i),z=e.length?12:4;return`<span><i style="width:${z}px;height:${z}px;background:var(--${e.length?e.length==1&&e[0].imp?'r':'i':'n'})"></i></span>`}).join('')}</div>`
  +ev.slice(0,4).map(e=>{const n=days(e.d);return`<div class="w ro bl" style="gap:12px"><span class="g">${esc(e.t)}</span><span class="s" style="white-space:nowrap${e.imp&&n<2?';color:var(--r)':''}">${n==0?'today':n==1?'tomorrow':sh(e.d)}${e.m&&n<2?' '+hm(e.m):''}</span></div>`}).join(''));
