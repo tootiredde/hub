@@ -85,9 +85,9 @@ const say=m=>$('ms').textContent=m;
   const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
     const{img,...x}=JSON.parse(await f.files[0].text());if(!x.N||!x.E||!x.D)throw Error('wrong file');
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
-  const[c,im,ap,hi,fy,td,cd]=await Promise.all(['hub','hubimg','app','hist','flights','todo','cards'].map(rd));
+  const[c,im,ap,hi,fy,td,cd,od]=await Promise.all(['hub','hubimg','app','hist','flights','todo','cards','orders'].map(rd));
   if(!c||location.hash=='#import')return gate(c?'import':'nothing here yet',['import file',put],['other account',signIn]);
-  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}'),cards:cd?JSON.parse(cd.json):null};
+  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}'),cards:cd?JSON.parse(cd.json):null,orders:JSON.parse(od?.json||'[]')};
   // abgehakte to-dos (eigenes dokument, text → tag) bleiben bis zum abend stehen
   ttHub.D.todos=ttHub.D.todos.filter(t=>!ttHub.done[t]||ttHub.done[t]==T0);
   ttHub.tick=(t,on)=>{if(APP)APP.postMessage('tap');if(on)ttHub.done[t]=T0;else delete ttHub.done[t];return fs.setDoc(ref('todo'),{json:JSON.stringify(ttHub.done),at:fs.serverTimestamp()})};
