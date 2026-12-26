@@ -14,6 +14,8 @@ const curve=(v,goal,a,b,W=320,H=112,lo=0)=>{const T=14,mx=lo+(Math.max(...v,goal
   return`<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;margin-top:8px;overflow:visible" role="img" aria-label="${esc(a+' … '+b)}"><path d="${l}V${H-8}H${P[0][0]}Z" style="fill:var(--i);opacity:.08"/>${goal?`<path d="M8 ${gy}H${W-8}" fill="none" style="stroke:var(--n)" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 7"/>`:''}<path d="${l}" fill="none" style="stroke:var(--i)" stroke-width="2" stroke-linecap="round"/>${P.map((p,i)=>`<circle class="o" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i==P.length-1?4.5:P.length>40?1.5:2.6}" style="fill:var(--i);animation-delay:${Math.min(i*35,900)}ms"/>`).join('')}<text x="4" y="${H+15}" font-size="12" style="fill:var(--m)">${esc(a)}</text><text x="${W-4}" y="${H+15}" text-anchor="end" font-size="12" style="fill:var(--m)">${esc(b)}</text></svg>`};
 // halftone-scheibe im raster der wassertropfen: punkte werden zum rand kleiner
 const disc=(r,step,cb)=>{for(let y=-r;y<=r;y+=step*.866)for(let x=-r+(Math.round(y/(step*.866))&1?step/2:0);x<=r;x+=step){const q=Math.hypot(x,y)/r;if(q<1)cb(x,y,step*.5*Math.sqrt(1-q*q)*.98)}};
+// wert einer karte: eigener preis, sonst cardmarket (gilt für near mint), sonst der preis aus collectr
+const cardVal=k=>k.own||(!k.co&&k.cm)||k.cp||0;
 const N16=innerWidth>=860?20:16;
 // private inhalte holt nur die hülle (index.html) nach der anmeldung, die seiten lesen sie von dort
 const HUB=(()=>{try{for(let w=self;w!==w.parent;){w=w.parent;if(w.ttHub)return w.ttHub}}catch(e){}return null})();

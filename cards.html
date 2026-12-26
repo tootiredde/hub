@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cards</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="dot.css">
+<style>
+header{display:flex;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:16px 16px 4px}#bk{flex:none;width:44px;padding:0}.inapp header{display:none}
+.app{gap:20px}main button,input{min-height:44px}.dn{color:var(--r)}
+input{font:inherit;font-size:16px;width:100%;color:var(--i);background:none;border:0;border-radius:99px;padding:0 18px;box-shadow:inset 3px 3px 7px var(--d),inset -3px -3px 7px var(--h);-webkit-appearance:none;appearance:none}input::placeholder{color:var(--m);opacity:1}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:22px 18px;align-items:start}
+.tile{display:block;width:100%}.tile>span{gap:6px}
+.face{position:relative;aspect-ratio:63/88;border-radius:4.6%/3.3%;background:var(--c);box-shadow:6px 6px 14px var(--d),-6px -6px 14px var(--h);overflow:hidden;margin-bottom:10px;transition:transform .2s}
+.face>*{position:absolute;inset:0;width:100%;height:100%}.face img{object-fit:cover}.face .s{inset:auto 0 10%;height:auto;text-align:center;font-size:12px}
+@media(hover:hover){.tile:hover .face{transform:translateY(-3px)}}
+#big{width:min(74%,300px);margin:8px auto 12px}
+.st button{width:44px;text-align:center;border-radius:50%;font-size:20px;font-weight:300;box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h)}
+@media(min-width:860px){.de{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start}#big{width:100%}}
+</style>
+</head>
+<body>
+<header><button type="button" class="pill" id="bk" aria-label="back to home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin:auto"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="x">cards</h1></header>
+<main class="app" id="m"></main>
+<script src="dot.js"></script>
+<script>
+if(HUB){
+const A=$('m'),LA={de:'german',ja:'japanese',en:'english'},CO=['near mint','moderately played','heavily played','damaged'],API='https://api.tcgdex.net/v2/';
+const eu=v=>'€'+v.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}),sh=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
+const K=()=>HUB.cards||{c:[],h:{}},own=()=>K().c.map((k,i)=>({...k,i})).filter(k=>k.q>0),sum=L=>L.reduce((a,k)=>a+cardVal(k)*k.q,0),cnt=L=>L.reduce((a,k)=>a+k.q,0),n1=n=>n+(n==1?' card':' cards');
+// abnutzung liegt als zeichnung über dem bild: 0 near mint … 3 damaged, je karte anders
+const wear=(lv,seed)=>{let z=(seed*7919+13)%2147483647;const R=()=>(z=(z*16807)%2147483647)/2147483647,f=n=>n.toFixed(1);
+  if(!lv)return'<svg viewBox="0 0 63 88" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 52L69 4V22L-6 70ZM-6 74L69 26V31L-6 79Z" fill="#fff" opacity=".08"/></svg>';
+  const P=[];let a=R();for(let t=0;t<302;t+=1.1){a=a*.55+R()*.45;const c=Math.min(...[0,63,151,214,302].map(q=>Math.abs(t-q))),D=Math.max(0,a-[0,.5,.4,.3][lv])*[0,3.4,4.6,6.5][lv]+Math.max(0,1-c/(4+lv*3))*lv*(.5+R()*.8);P.push(t<63?[t,D]:t<151?[63-D,t-63]:t<214?[214-t,88-D]:[D,302-t])}
+  let o=`<path d="M0 0H63V88H0ZM${P.map(p=>f(p[0])+' '+f(p[1])).join('L')}Z" fill="#ebe7df" fill-rule="evenodd" stroke="#8b867c" stroke-width=".18"/>`;
+  for(let i=0;i<lv*5;i++){const g=R()*6.3,l=3+R()*7*lv/2;o+=`<path d="M${f(R()*56+3)} ${f(R()*80+4)}l${f(Math.cos(g)*l)} ${f(Math.sin(g)*l)}" stroke="${i%3?'#fff':'#555'}" stroke-width=".22" opacity=".55"/>`}
+  const fold=(x0,y0,x1,y1)=>{const d='M'+Array.from({length:10},(_,i)=>f(x0+(x1-x0)*i/9+(i%9?R()*1.6-.8:0))+' '+f(y0+(y1-y0)*i/9+(i%9?R()*1.6-.8:0))).join('L');return`<path d="${d}" stroke="#222" stroke-width="1.5" opacity=".28" transform="translate(.6 .7)"/><path d="${d}" stroke="#f4f1ea" stroke-width=".65"/>`};
+  if(lv>1)o+=fold(63,24+R()*22,34+R()*8,40+R()*24);if(lv>2)o+=fold(0,50+R()*10,63,64+R()*12)+fold(12+R()*12,0,4,26+R()*10);
+  return`<svg viewBox="0 0 63 88" preserveAspectRatio="none" fill="none" aria-hidden="true">${o}</svg>`};
+// ohne bild (alte promos) bleibt eine halftone-scheibe
+const dot0=(()=>{let o='';disc(20,3.4,(x,y,r)=>o+=`<circle cx="${(31.5+x).toFixed(1)}" cy="${(38+y).toFixed(1)}" r="${r.toFixed(2)}"/>`);return`<svg viewBox="0 0 63 88" fill="currentColor" aria-hidden="true">${o}</svg>`})();
+const img=u=>String(u||'').startsWith('https://assets.tcgdex.net/')?u:'';
+const face=(k,q='low',id='')=>`<div class="face" ${id}>${dot0}<span class="s">${esc(k.nr)}</span>${img(k.im)?`<img src="${esc(k.im)}/${q}.webp" alt="" loading="lazy" onerror="this.remove()">`:''}${wear(k.co||0,(k.i??0)+1)}</div>`;
+const src=k=>k.own?'my price':!k.co&&k.cm?'cardmarket trend':k.cp?'collectr price, dec 26':'no price yet';
+const st={tab:'cards',sort:'value',set:'',q:'',la:'de'};let op=null,y0=0,hits=[];
+const seg=(g,o,v,t=x=>x)=>`<div class="sg" data-g="${g}">${o.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x==v}">${t(x)}</button>`).join('')}</div>`;
+// verlauf: ein wert je karte und tag, den schreibt die hülle beim ersten öffnen am tag
+const hero=(v,s,at)=>{const D=Object.keys(K().h).sort().slice(-90),a=D.map(at);return`<section class="k"><div class="x" style="font-variant-numeric:tabular-nums">${eu(v)}</div><div class="s">${s}</div>${a.length>1?curve(a,0,sh(D[0]),sh(D.at(-1)),Math.max(280,Math.min(A.clientWidth,1040)-(op!=null&&innerWidth>=860?412:64)),120,Math.min(...a)-(Math.max(...a)-Math.min(...a)||1)*.4):'<p class="s" style="margin-top:12px">the curve starts tomorrow, one point a day.</p>'}</section>`};
+const tile=k=>`<button type="button" class="tile" data-o="${k.i}">${face(k)}<span class="w"><span class="g">${esc(k.n)}</span>${k.q>1?`<span class="s">×${k.q}</span>`:''}</span><span class="w"><span class="g">${eu(cardVal(k))}</span><span class="s">${LA[k.la]}</span></span>${k.co?`<span class="s dn" style="display:block">${CO[k.co]}</span>`:''}</button>`;
+const hit=(k,q)=>q.toLowerCase().split(/\s+/).every(w=>(k.n+' '+(k.g||'')+' '+k.s+' '+k.nr).toLowerCase().includes(w));
+const list=()=>own().filter(k=>(!st.set||k.s==st.set)&&hit(k,st.q)).sort({value:(a,b)=>cardVal(b)-cardVal(a),name:(a,b)=>a.n.localeCompare(b.n),set:(a,b)=>a.s.localeCompare(b.s)||cardVal(b)-cardVal(a)}[st.sort]).map(tile).join('')||'<p class="s">no card found</p>';
+const V={
+  cards(){const L=own();return hero(sum(L),n1(cnt(L)),d=>L.reduce((a,k)=>a+(K().h[d][k.i]||0)*k.q,0))+`<div class="w"><h2 class="b g">${esc(st.set||'my cards')}</h2>${st.set?'<button type="button" class="s" data-all>show all</button>':''}</div><input id="q" type="search" aria-label="search cards" placeholder="search name, set or number">${seg('sort',['value','name','set'],st.sort)}<div class="gr" id="gr">${list()}</div>`},
+  sets(){const L=own(),t=sum(L)||1;return[...new Set(L.map(k=>k.s))].map(s=>[s,L.filter(k=>k.s==s)]).sort((a,b)=>sum(b[1])-sum(a[1])).map(([s,x])=>`<button type="button" class="k" data-set="${esc(s)}"><span class="w"><span class="b g">${esc(s)}</span><span>${eu(sum(x))}</span></span>${dots(sum(x)/t)}<span class="s" style="display:block;margin-top:10px">${n1(cnt(x))}</span></button>`).join('')},
+  add(){return`<h2 class="b">add a card</h2>${seg('la',['de','ja','en'],st.la,x=>LA[x])}<input id="aq" type="search" aria-label="find a card" placeholder="${st.la=='ja'?'japanese name and number':'name, and number if you like'}"><p class="s" id="as" role="status"></p><div class="gr" id="ag"></div>`}};
+const detail=k=>`<div class="w"><h1 class="b g">${esc(k.n)}</h1><button type="button" data-close style="padding:0 4px">close</button></div><div class="de">${face(k,'high','id="big"')}<div class="col">${hero(cardVal(k),src(k),d=>K().h[d][k.i]||0)}
+  <section class="k"><div class="w st"><span class="g">in my collection</span><button type="button" data-n="-1" aria-label="one less">−</button><span class="b" style="width:32px;text-align:center">${k.q}</span><button type="button" data-n="1" aria-label="one more">+</button></div>
+  <div class="s" style="margin:16px 0 8px">language</div>${seg('kla',['de','ja','en'],k.la,x=>LA[x])}<div class="s" style="margin:16px 0 8px">condition</div>${seg('kco',[0,1,2,3],k.co,x=>['near mint','moderate','heavy','damaged'][x])}
+  <label class="w" for="op" style="margin-top:16px"><span class="g">my price<span class="s" style="display:block">empty: automatic</span></span><input id="op" inputmode="decimal" value="${k.own?k.own.toFixed(2):''}" placeholder="${cardVal(k).toFixed(2)}" style="width:120px;text-align:right"></label></section>
+  <section class="k">${[['set',k.s],['number',k.nr],['print',k.pr]].map(([a,b])=>`<div class="w row"><span class="g">${a}</span><span>${esc(b)}</span></div>`).join('')}</section><p class="s" id="es" role="status"></p></div></div>`;
+const draw=()=>{A.innerHTML=op!=null?detail({...K().c[op],i:op}):seg('tab',['cards','sets','add'],st.tab)+V[st.tab]();
+  const q=$('q');if(q){q.value=st.q;q.oninput=()=>{st.q=q.value;$('gr').innerHTML=list()}}
+  const o=$('op');if(o)o.onchange=()=>edit(k=>{const v=parseFloat(o.value.replace(',','.'));k.own=v>0?v:0});
+  const a=$('aq');if(a){let t;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>find(a.value.trim()),400)}}};
+// jede änderung liest erst den neuesten stand, damit handy und mac sich nichts überschreiben
+const edit=f=>{const i=op,y=scrollY;return HUB.editCards(x=>f(x.c[i])).then(()=>{draw();scrollTo(0,y)}).catch(()=>{const e=$('es');if(e)e.textContent='not saved, are you online?'})};
+const find=async s=>{const ge=$('ag'),as=$('as'),m=s.match(/^(.*?)\s*(\d+)?(?:\/\d+)?$/),l=st.la;if(!m[1]||m[1].length<2){ge.innerHTML='';as.textContent='';return}as.textContent='searching';
+  try{const r=await fetch(`${API}${l}/cards?name=${encodeURIComponent(m[1])}`),j=(await r.json()).filter(c=>!m[2]||String(+c.localId||c.localId)==+m[2]);if($('aq')?.value.trim()!=s||st.la!=l)return;hits=j.reverse().sort((a,b)=>!!b.image-!!a.image).slice(0,30);
+    as.textContent=hits.length?'tap a card to add it':'nothing found';ge.innerHTML=hits.map((c,i)=>`<button type="button" class="tile" data-h="${i}">${face({im:c.image,nr:c.localId,i})}<span class="g">${esc(c.name)}</span> <span class="s">${esc(c.id)}</span></button>`).join('')}catch(e){as.textContent='search did not load, try again'}};
+const add=async i=>{const h=hits[i],l=st.la,as=$('as');as.textContent='adding '+h.name;
+  try{const c=await(await fetch(`${API}${l}/cards/${encodeURIComponent(h.id)}`)).json(),p=(c.variants_detailed||[]).map(v=>v.pricing?.cardmarket).find(Boolean)||c.pricing?.cardmarket,id=l+':'+c.id;
+    await HUB.editCards(x=>{const e=x.c.find(k=>k.p==id&&!k.co);if(e)e.q++;else x.c.push({n:c.name,s:c.set.name,nr:c.localId,la:l,co:0,pr:c.variants?.holo?'holo':'normal',q:1,cp:0,cm:p?.trend||0,im:c.image||'',p:id,ip:p?.idProduct||0})});as.textContent=c.name+' added'}catch(e){as.textContent='not added, try again'}};
+A.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,g=t.parentNode.dataset.g;
+  if(g=='kla')return edit(k=>k.la=d.v);if(g=='kco')return edit(k=>k.co=+d.v);
+  if(g){st[g]=d.v;if(g=='tab'){st.set='';st.q=''}return draw()}
+  if(d.o){y0=scrollY;op=+d.o;draw();return scrollTo(0,0)}
+  if('close' in d){op=null;draw();return scrollTo(0,y0)}
+  if('all' in d){st.set='';return draw()}
+  if(d.set){st.tab='cards';st.set=d.set;draw();return scrollTo(0,0)}
+  if(d.n)return edit(k=>k.q=Math.max(0,k.q+ +d.n));
+  if(d.h)add(+d.h)};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&op!=null)A.querySelector('[data-close]').click()});
+$('bk').onclick=()=>go('home');draw();HUB.cu?.then(n=>n&&op==null&&st.tab=='cards'&&!st.q&&draw());
+}
+</script>
+</body>
+</html>

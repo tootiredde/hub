@@ -27,6 +27,8 @@
 <section class="k" id="fb" data-go="table"></section>
 <section class="k" id="gs" data-go="goals"></section>
 <section class="k" id="tn" data-go="goals"></section>
+<style>#cd .bd{display:flex;gap:24px;align-items:center}.ct{display:flex;gap:10px}.ct img{flex:none;height:150px;aspect-ratio:63/88;border-radius:7px;box-shadow:4px 4px 10px var(--d)}.ct{overflow:hidden;padding:4px 0 12px}@media(min-width:700px){#cd{grid-column:1/-1}.ct img{height:200px}}@media(max-width:699px){#cd .bd{display:block}.ct{margin-top:16px}}</style>
+<section class="k" id="cd" data-go="cards" hidden></section>
 <section class="k" id="cp" data-go="campaign" hidden></section>
 </main>
 <script src="dot.js"></script>
@@ -59,6 +61,8 @@ $('fly').classList.add('bp');card('fly',FL.to,'',`<div class="bm"><div class="w"
 const jc=()=>{const J=HUB.E.at(-1);card('jr','journal',en(pd(J.d),{day:'numeric',month:'long'}),`<span class="nb"></span><span class="g"><span class="b">${esc(J.t)}</span><span class="s cp">${esc(J.s)}</span></span>`)};jc();HUB.sc?.then(n=>n&&jc());
 const gl=(A.goals||[]).filter(g=>!g.reached);card('gs','goals',gl.length+' open',gl.map(g=>goalRow(g,gv(g,g.current))).join(''),1);todos('tn',D.todos);
 foot('fb',HUB.inApp?10:0);
+// karten: gesamtwert und die wertvollsten mit bild
+const kc=()=>{const C=HUB.cards.c.filter(k=>k.q>0),n=C.reduce((a,k)=>a+k.q,0);$('cd').hidden=false;card('cd','cards',n+' cards',`<div class="x" style="flex:none">€${num(Math.round(C.reduce((a,k)=>a+cardVal(k)*k.q,0)))}</div><div class="ct g">${C.filter(k=>/^https:\/\/assets\.tcgdex\.net\//.test(k.im)).sort((a,b)=>cardVal(b)-cardVal(a)).slice(0,8).map(k=>`<img src="${esc(k.im)}/low.webp" alt="${esc(k.n)}" loading="lazy">`).join('')}</div>`)};if(HUB.cards){kc();HUB.cu?.then(n=>n&&kc())}
 // jede karte öffnet ihre seite
 document.querySelectorAll('[data-go]').forEach(k=>{k.onclick=()=>go(k.dataset.go);k.tabIndex=0;k.setAttribute('role','link');k.onkeydown=e=>{if(e.key=='Enter'&&e.target==k)go(k.dataset.go)}});
 // tipp auf einen punkt in brain nach oben weiterreichen

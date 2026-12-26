@@ -39,7 +39,7 @@ iframe.w{opacity:0}iframe.a{animation:rv .6s cubic-bezier(.2,.8,.2,1)}@keyframes
 // in der iphone-app: ohne tabs, alles geht über die karten auf home, die anmeldung kommt von der app
 const APP=window.webkit?.messageHandlers?.tt,P=['home','projects'];
 // github lässt alles zehn minuten im zwischenspeicher: vor dem start und bei jedem öffnen des tabs kurz gegenprüfen, dann ist jede änderung sofort da
-const pruef=async()=>{const r=await Promise.all(['./','home.html','more.html','journal.html','brain.html','projects.html','dot.css','cards.css','dot.js','data.js','/campaign/'].map(f=>fetch(f,{cache:'no-cache'}))),e=r.map(x=>x.headers.get('etag')).join().replaceAll('W/','');
+const pruef=async()=>{const r=await Promise.all(['./','home.html','more.html','journal.html','brain.html','projects.html','cards.html','dot.css','cards.css','dot.js','data.js','/campaign/'].map(f=>fetch(f,{cache:'no-cache'}))),e=r.map(x=>x.headers.get('etag')).join().replaceAll('W/','');
   const o=localStorage.getItem('tt-v');localStorage.setItem('tt-v',e);if(o&&o!=e&&Date.now()-(+sessionStorage.getItem('tt-r')||0)>2e4){sessionStorage.setItem('tt-r',Date.now());location.reload();await new Promise(()=>{})}};
 const neu=Promise.race([pruef(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
 // nach zehn minuten pause ganz neu laden, wegen der inhalte; campaign ist live und behält angefangene eingaben
@@ -51,7 +51,7 @@ if(APP){const t0=Date.now();document.addEventListener('visibilitychange',()=>{if
 const CS=`:root,:root[data-theme]{color-scheme:${document.documentElement.style.colorScheme};--paper:light-dark(#f0f0f3,#0e0e0e);--ink:light-dark(#383838,#ececec);--mute:light-dark(#666,#8f8f8f);--line:light-dark(#dcdce0,#2b2b2b);--ph:light-dark(#e4e4e9,#1a1a1a);--red:light-dark(#c43e1c,#f2b705)}
 body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Helvetica,Arial,sans-serif}.wm{display:none}header{grid-template-columns:1fr auto;padding:0 24px}.intro h1,.grp h2{font-size:22px;letter-spacing:-.4px}.mu,.cnt,.side,.cap,.liste .sub{font-size:13px}button{min-height:44px}
 .side{flex-wrap:nowrap;justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding:0 24px}.side a{min-height:44px}.side a::before{border-radius:50%}main{padding:16px 24px ${(window.ttBar||0)+48}px}.ph,.bd{border-radius:8px}.dot{border-radius:50%}`;
-const T=['home','projects','journal','brain','campaign'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
+const T=['home','projects','journal','brain','campaign','cards'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
 // oben nur home und projects; journal und brain gehen über ihre karten auf home auf
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
 const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=Math.max(0,P.indexOf(t));$('ab').hidden=!APP||t=='home';$('ab').firstChild.textContent=n=='table'?'football':t=='more'?n:t;
@@ -85,12 +85,17 @@ const say=m=>$('ms').textContent=m;
   const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
     const{img,...x}=JSON.parse(await f.files[0].text());if(!x.N||!x.E||!x.D)throw Error('wrong file');
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
-  const[c,im,ap,hi,fy,td]=await Promise.all(['hub','hubimg','app','hist','flights','todo'].map(rd));
+  const[c,im,ap,hi,fy,td,cd]=await Promise.all(['hub','hubimg','app','hist','flights','todo','cards'].map(rd));
   if(!c||location.hash=='#import')return gate(c?'import':'nothing here yet',['import file',put],['other account',signIn]);
-  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}')};
+  window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?JSON.parse(fy.json):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}'),cards:cd?JSON.parse(cd.json):null};
   // abgehakte to-dos (eigenes dokument, text → tag) bleiben bis zum abend stehen
   ttHub.D.todos=ttHub.D.todos.filter(t=>!ttHub.done[t]||ttHub.done[t]==T0);
   ttHub.tick=(t,on)=>{if(APP)APP.postMessage('tap');if(on)ttHub.done[t]=T0;else delete ttHub.done[t];return fs.setDoc(ref('todo'),{json:JSON.stringify(ttHub.done),at:fs.serverTimestamp()})};
+  // karten: c = sammlung, h = wert je karte und tag. ändern geht immer über den neuesten stand
+  ttHub.editCards=async f=>{const r=ref('cards');ttHub.cards=await fs.runTransaction(db,async t=>{const K=JSON.parse((await t.get(r)).data().json);f(K);t.set(r,{json:JSON.stringify(K),at:fs.serverTimestamp()});return K})};
+  // einmal am tag die cardmarket-trendpreise über tcgdex holen; zählt nur, wenn das produkt noch dasselbe ist
+  if(ttHub.cards&&!ttHub.cards.h[T0])ttHub.cu=(async()=>{const P={};let ok=0;await Promise.all([...new Set(ttHub.cards.c.filter(k=>k.p&&k.ip).map(k=>k.p))].map(async p=>{try{const[l,id]=p.split(':'),r=await fetch(`https://api.tcgdex.net/v2/${l}/cards/${id}`);if(!r.ok)return;const c=await r.json();P[p]=[c.pricing?.cardmarket,...(c.variants_detailed||[]).map(v=>v.pricing?.cardmarket)].filter(Boolean);ok++}catch(e){}}));
+    if(!ok)return 0;await ttHub.editCards(K=>{K.c.forEach(k=>{const x=(P[k.p]||[]).find(x=>x.idProduct==k.ip),v=x&&(k.rv?x['trend-holo']:x.trend);if(v>0)k.cm=v});K.h[T0]=K.c.map(k=>+cardVal(k).toFixed(2))});return ok})().catch(e=>(console.warn(e),0));
   // kampagnen für die karte auf home, frisch aus dem planer: erstes bild vom moodboard, tag und orte
   if(APP)ttHub.cp=Promise.all(['proj_campaigns','proj_items'].map(n=>fs.getDocs(fs.collection(db,n)))).then(([a,b])=>{const I=b.docs.map(d=>d.data()).sort((x,y)=>(x.created||0)-(y.created||0));
     return Promise.all(a.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,3).map(async k=>{const M=I.filter(i=>i.campaign==k.id),p=M.find(i=>i.kind=='mood'&&i.image);
