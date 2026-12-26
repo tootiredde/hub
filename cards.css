@@ -42,5 +42,6 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{p
 .ne{display:flex;align-items:center;gap:12px;padding:8px 0;text-decoration:none}.tf .ne:first-child{padding-top:0}.ne span span{display:block}.ne img{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;object-position:50% 20%}.tf summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.tf+.ch{margin:4px 0}
 /* frist rechts neben dem to-do, tippen öffnet die mail */
 .tw{gap:0}.tw .tk{flex:1;min-width:0}.tw a{flex:none;min-height:44px;display:flex;align-items:center;padding-left:12px;text-decoration:none;white-space:nowrap}
-/* mail-karte: höchstens zwei zeilen inhalt je mail */
-.ml{padding:0 0 9px}.ml>.s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}.ml .bl .s{white-space:nowrap}
+/* mail-karte: kreis mit buchstabe, absender, betreff, eine zeile inhalt */
+.mt{display:flex;gap:18px;position:sticky;top:0;z-index:1;background:var(--c)}.mt button{min-height:44px;margin-top:-8px;font-size:13px;color:var(--m)}.mt [aria-pressed=true]{color:var(--i);box-shadow:inset 0 -2px var(--i)}
+.ml{display:flex;gap:12px;padding:10px 0}.ml>i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--f);display:grid;place-items:center;font-style:normal}.ml .g{min-width:0}.ml .g>div,.ml .bl .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ml .bl{gap:12px}.ml .bl .s{flex:none}
