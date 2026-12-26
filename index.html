@@ -53,7 +53,7 @@ body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Helvetic
 .side{flex-wrap:nowrap;justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding:0 24px}.side a{min-height:44px}.side a::before{border-radius:50%}main{padding:16px 24px ${(window.ttBar||0)+48}px}.ph,.bd{border-radius:8px}.dot{border-radius:50%}`;
 // flugpreis plus anreise: tr = günstigstes zugticket je start, flughafen und tag, te = frühester abflug, den man am selben tag schafft (minuten), tl = nahverkehr zum flughafen. ohne zug am selben tag zählt der vortag
 const zug=F=>{if(F.tr)for(const x of F.f){const[h,m]=x.t.split(':'),v=new Date(Date.parse(x.d)-864e5).toISOString().slice(0,10),O=d=>Object.keys(F.tr).flatMap(s=>s==x.a?[[0,s,x.d]]:F.tr[s][x.a]?.[d]&&(d!=x.d||h*60+ +m>=F.te[s][x.a])?[[F.tr[s][x.a][d],s,d]]:[]).sort((a,b)=>a[0]-b[0])[0],b=O(x.d)||O(v);x.fp=x.p;x.tl=F.tl[x.a]||0;if(b)[x.tp,x.ts,x.td]=b;x.p+=(b?b[0]:F.tf)+x.tl}return F};
-const T=['home','projects','journal','brain','campaign','cards'],M=['calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
+const T=['home','projects','journal','brain','campaign','cards'],M=['todo','calendar','steps','sleep','habits','goals','table','flights'],fr={},th=document.querySelector('#mn u');
 // oben nur home und projects; journal und brain gehen über ihre karten auf home auf
 // jede seite lädt erst beim ersten öffnen und bleibt danach stehen
 const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;const i=Math.max(0,P.indexOf(t));$('ab').hidden=!APP||t=='home';$('ab').firstChild.textContent=n=='table'?'football':t=='more'?n:t;
@@ -87,9 +87,11 @@ const say=m=>$('ms').textContent=m;
   const put=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{try{say('importing');
     const{img,...x}=JSON.parse(await f.files[0].text());if(!x.N||!x.E||!x.D)throw Error('wrong file');
     if(img)await fs.setDoc(ref('hubimg'),{json:JSON.stringify(img),at:fs.serverTimestamp()});await fs.setDoc(ref('hub'),{json:JSON.stringify(x),at:fs.serverTimestamp()});location.replace('./')}catch(e){say('import failed: '+(e.code||e.message))}};f.click()};
-  const[c,im,ap,hi,fy,td,cd,od]=await Promise.all(['hub','hubimg','app','hist','flights','todo','cards','orders'].map(rd));
+  const[c,im,ap,hi,fy,td,cd,od,ml]=await Promise.all(['hub','hubimg','app','hist','flights','todo','cards','orders','mails'].map(rd));
   if(!c||location.hash=='#import')return gate(c?'import':'nothing here yet',['import file',put],['other account',signIn]);
   window.ttHub={...JSON.parse(c.json),img:JSON.parse(im?.json||'{}'),app:ap?JSON.parse(ap.json):null,hist:hi?JSON.parse(hi.d):{},fly:fy?zug(JSON.parse(fy.json)):null,inApp:!!APP,bb:window.ttBar||0,done:JSON.parse(td?.json||'{}'),cards:cd?JSON.parse(cd.json):null,orders:JSON.parse(od?.json||'[]')};
+  // wichtige mails (t aufgabe, d frist, u link zur mail) stehen nach frist sortiert vor den eigenen to-dos
+  ttHub.mail=Object.fromEntries(JSON.parse(ml?.json||'[]').sort((a,b)=>(a.d||'')<(b.d||'')?-1:1).map(m=>[m.t,m]));ttHub.D.todos=[...Object.keys(ttHub.mail),...ttHub.D.todos];
   // abgehakte to-dos (eigenes dokument, text → tag) bleiben bis zum abend stehen
   ttHub.D.todos=ttHub.D.todos.filter(t=>!ttHub.done[t]||ttHub.done[t]==T0);
   ttHub.tick=(t,on)=>{if(APP)APP.postMessage('tap');if(on)ttHub.done[t]=T0;else delete ttHub.done[t];return fs.setDoc(ref('todo'),{json:JSON.stringify(ttHub.done),at:fs.serverTimestamp()})};
