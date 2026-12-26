@@ -20,6 +20,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ds{display:flex;justify-content:space-between;margin-top:12px}.ds>span{width:12px;height:12px;display:grid;place-items:center}.ds i{border-radius:50%;display:block}
 .o{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}svg .o{transform-box:fill-box;transform-origin:center}svg{display:block}
 @keyframes pop{from{transform:scale(.2)}}
+/* bewegung wie in der app: karten kommen 12 punkte von unten, die linie zeichnet sich von links nach rechts, gedrückt wird leicht kleiner. ohne clip-path, das blieb auf seinem iphone unsichtbar */
+.an .k:not(.vis,.da){opacity:0}.an .k:not(.vis,.da) *{animation-play-state:paused!important}.an .vis{animation:auf .45s ease-out backwards}@keyframes auf{from{opacity:0;transform:translateY(12px)}}
+.cl{animation:cl .8s ease-out .1s backwards}@keyframes cl{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}.cf{animation:cf .6s ease-out .4s backwards}@keyframes cf{from{opacity:0}}
+.an :is([data-go],button.k,.pill){transition:scale .15s ease-out,translate .25s}.an :is([data-go],button.k,.pill):active{scale:.98}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* im hub-tab der iphone-app: ränder, abstände und schatten wie auf today; --bb = höhe der unteren leiste, die über der seite liegt */
 .inapp .app{padding:8px 24px calc(var(--bb) + 48px);gap:32px}.inapp .k{box-shadow:10px 10px 30px var(--d),-10px -10px 30px var(--h)}.inapp .ch>span:first-child{font-weight:500}

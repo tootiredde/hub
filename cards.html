@@ -72,7 +72,7 @@ const tilt=()=>{const b=$('big');if(!b)return;let z=9;const R=()=>(z=(z*16807)%2
   const set=(x,y,o)=>{const c=v=>Math.max(-1,Math.min(1,v)).toFixed(3);b.style.setProperty('--x',c(x));b.style.setProperty('--y',c(y));b.style.setProperty('--o',o)};let r;
   const mv=e=>{r??=b.getBoundingClientRect();b.classList.add('on');set((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1,1)},off=()=>{r=null;b.classList.remove('on');set(0,0,0)};
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);mv(e)};b.onpointermove=mv;b.onpointerup=e=>{if(e.pointerType!='mouse')off()};b.onpointerleave=b.onpointercancel=off};
-const draw=()=>{A.innerHTML=op!=null?detail({...K().c[op],i:op}):seg('tab',['cards','sets','add'],st.tab)+V[st.tab]();
+let zu;const draw=()=>{if(zu!=(zu=st.tab+op))auf();A.innerHTML=op!=null?detail({...K().c[op],i:op}):seg('tab',['cards','sets','add'],st.tab)+V[st.tab]();
   tilt();const q=$('q');if(q){q.value=st.q;q.oninput=()=>{st.q=q.value;$('gr').innerHTML=list()}}
   const o=$('op');if(o)o.onchange=()=>edit(k=>{const v=parseFloat(o.value.replace(',','.'));k.own=v>0?v:0});
   const a=$('aq');if(a){let t;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>find(a.value.trim()),400)}}};

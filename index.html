@@ -60,7 +60,7 @@ const show=(t,n)=>{if(M.includes(t)){n=t;t='more'}else if(!T.includes(t))return;
   document.querySelectorAll('#mn a').forEach((a,j)=>a.toggleAttribute('aria-current',j==i));th.style.transform=`translateX(${i*100}%)`;
   // neue seiten blenden weich ein, sobald sie geladen sind
   const da=fr[t];if(!da){const f=fr[t]=document.createElement('iframe'),on=()=>{if(f.className=='w')f.className='a'};f.title=t;f.className='w';f.onanimationend=()=>f.className='';f.src=t=='campaign'?'/campaign/':t+'.html'+(n?'#'+n:'');
-    f.onload=()=>{if(t=='campaign')f.contentDocument.body.insertAdjacentHTML('beforeend',`<style>${CS}</style>`);on()};setTimeout(on,2500);document.body.append(f)}else if(da.hidden&&APP)da.className='a';
+    f.onload=()=>{if(t=='campaign')f.contentDocument.body.insertAdjacentHTML('beforeend',`<style>${CS}</style>`);on()};setTimeout(on,2500);document.body.append(f)}else if(da.hidden)da.className='a';
   // erst zeigen, dann umschalten: die kurven messen die breite ihrer karte
   for(const k in fr)fr[k].hidden=k!=t;if(da&&n!=null)try{const w=da.contentWindow;w.history.replaceState(null,'','#'+n);w.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}};
 // eigener eintrag im verlauf, damit „zurück“ von journal und brain nach home führt
