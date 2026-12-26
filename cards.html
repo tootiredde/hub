@@ -15,6 +15,7 @@ input{font:inherit;font-size:16px;width:100%;color:var(--i);background:none;bord
 .face{position:relative;aspect-ratio:63/88;border-radius:4.6%/3.3%;background:var(--c);box-shadow:6px 6px 14px var(--d),-6px -6px 14px var(--h);overflow:hidden;margin-bottom:10px;transition:transform .2s}
 .face>*{position:absolute;inset:0;width:100%;height:100%}.face img{object-fit:cover}.face .s{inset:auto 0 10%;height:auto;text-align:center;font-size:12px}
 @media(hover:hover){.tile:hover .face{transform:translateY(-3px)}}
+.cv{position:relative;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}.cv>i{position:absolute;top:8px;bottom:22px;width:1px;background:var(--i);opacity:0;pointer-events:none}.cv.on>i{opacity:.5}
 #big{width:min(74%,300px);margin:8px auto 12px;touch-action:none;cursor:grab;transform:perspective(900px) rotateX(calc(var(--y,0)*-16deg)) rotateY(calc(var(--x,0)*20deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-select:none}#big.on{transition:none;cursor:grabbing}#big img{pointer-events:none}
 /* folie, glitzer und lichtfleck wandern mit der neigung (--x, --y von -1 bis 1) */
 .fo,.gz,.gl{pointer-events:none;opacity:var(--o,0);transition:opacity .4s}
@@ -32,7 +33,7 @@ input{font:inherit;font-size:16px;width:100%;color:var(--i);background:none;bord
 <script>
 if(HUB){
 const A=$('m'),LA={de:'german',ja:'japanese',en:'english','zh-cn':'chinese'},CO=['near mint','moderately played','heavily played','damaged'],API='https://api.tcgdex.net/v2/';
-const eu=v=>'€'+v.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}),sh=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
+const eu=v=>'€'+v.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}),sh=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)==new Date().getFullYear()?undefined:'numeric'}).toLowerCase();
 const K=()=>HUB.cards||{c:[],h:{}},own=()=>K().c.map((k,i)=>({...k,i})).filter(k=>k.q>0),sum=L=>L.reduce((a,k)=>a+cardVal(k)*k.q,0),cnt=L=>L.reduce((a,k)=>a+k.q,0),n1=n=>n+(n==1?' card':' cards');
 // abnutzung liegt als zeichnung über dem bild: 0 near mint … 3 damaged, je karte anders
 const wear=(lv,seed)=>{let z=(seed*7919+13)%2147483647;const R=()=>(z=(z*16807)%2147483647)/2147483647,f=n=>n.toFixed(1);
@@ -51,8 +52,8 @@ const src=k=>{const w=k.own?'my price':(k.m?.[cardIx(k)]?['cheapest offer on car
   return`${esc(w)}<br><a href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0;text-decoration:underline;color:var(--i)">${k.u||k.ip?'open on cardmarket':'search on cardmarket'}</a>`};
 const st={tab:'cards',sort:'value',set:'',q:'',la:'de'};let op=null,y0=0,hits=[];
 const seg=(g,o,v,t=x=>x)=>`<div class="sg" data-g="${g}">${o.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x==v}">${t(x)}</button>`).join('')}</div>`;
-// verlauf: ein wert je karte und tag, den schreibt die hülle beim ersten öffnen am tag. gezeigt werden höchstens 16 punkte aus einem halben jahr
-const hero=(v,s,at)=>{const D=(d=>d.length>16?Array.from({length:16},(_,i)=>d[Math.round(i*(d.length-1)/15)]):d)(Object.keys(K().h).sort().slice(-180)),a=D.map(at);return`<section class="k"><div class="x" style="font-variant-numeric:tabular-nums">${eu(v)}</div><div class="s">${s}</div>${a.length>1?curve(a,0,sh(D[0]),sh(D.at(-1)),Math.max(280,Math.min(A.clientWidth,1040)-(op!=null&&innerWidth>=860?412:64)),120,Math.min(...a)-(Math.max(...a)-Math.min(...a)||1)*.4):'<p class="s" style="margin-top:12px">the curve starts tomorrow, one point a day.</p>'}</section>`};
+// verlauf: ein wert je karte und tag, den schreibt die hülle beim ersten öffnen am tag. gezeichnet werden höchstens 16 punkte vom ersten tag bis heute, beim abfahren ist jeder gespeicherte tag da
+const hero=(v,s,at)=>{const D=Object.keys(K().h).sort(),b=D.map(at),a=b.length>16?Array.from({length:16},(_,i)=>b[Math.round(i*(b.length-1)/15)]):b;return`<section class="k"><div class="x" style="font-variant-numeric:tabular-nums">${eu(v)}</div><div class="s">${s}</div>${a.length>1?`<div class="cv" role="slider" tabindex="0" aria-label="earlier prices" aria-valuemin="0" aria-valuemax="${b.length-1}" aria-valuenow="${b.length-1}" aria-valuetext="${eu(a.at(-1))}" data-p="${esc(JSON.stringify(D.map((d,i)=>[sh(d),b[i]])))}">${curve(a,0,sh(D[0]),sh(D.at(-1)),Math.max(280,Math.min(A.clientWidth,1040)-(op!=null&&innerWidth>=860?412:64)),120,Math.min(...a)-(Math.max(...a)-Math.min(...a)||1)*.4)}<i></i></div>`:'<p class="s" style="margin-top:12px">the curve starts tomorrow, one point a day.</p>'}</section>`};
 const tile=k=>`<button type="button" class="tile" data-o="${k.i}">${face(k)}<span class="w"><span class="g">${esc(k.n)}</span>${k.q>1?`<span class="s">×${k.q}</span>`:''}</span><span class="w"><span class="g">${eu(cardVal(k))}</span><span class="s">${LA[k.la]}</span></span>${k.co?`<span class="s dn" style="display:block">${CO[k.co]}</span>`:''}</button>`;
 const hit=(k,q)=>q.toLowerCase().split(/\s+/).every(w=>(k.n+' '+(k.g||'')+' '+k.s+' '+k.nr).toLowerCase().includes(w));
 const list=()=>own().filter(k=>(!st.set||k.s==st.set)&&hit(k,st.q)).sort({value:(a,b)=>cardVal(b)-cardVal(a),name:(a,b)=>a.n.localeCompare(b.n),set:(a,b)=>a.s.localeCompare(b.s)||cardVal(b)-cardVal(a)}[st.sort]).map(tile).join('')||'<p class="s">no card found</p>';
@@ -92,6 +93,15 @@ A.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,
   if(d.set){st.tab='cards';st.set=d.set;draw();return scrollTo(0,0)}
   if(d.n)return edit(k=>k.q=Math.max(0,k.q+ +d.n));
   if(d.h)add(+d.h)};
+// kurve abfahren: finger, maus oder pfeiltasten zeigen oben den preis und den tag des nächsten punkts, beim loslassen steht wieder heute da
+const scrub=(c,i)=>{const p=JSON.parse(c.dataset.p),n=p.length-1,k=c.parentNode,x=k.querySelector('.x'),s=x.nextElementSibling;c._s??=[x.innerHTML,s.innerHTML];const on=i!=null;c.classList.toggle('on',on);
+  if(!on){x.innerHTML=c._s[0];s.innerHTML=c._s[1];s.style.minHeight='';c._s=c._i=null;return}
+  if(c._i==null)s.style.minHeight=s.offsetHeight+'px';c._i=i=Math.max(0,Math.min(n,i));const g=c.querySelector('svg').getBoundingClientRect(),W=c.querySelector('svg').viewBox.baseVal.width||g.width;
+  c.lastChild.style.left=g.left-c.getBoundingClientRect().left+(8+i*(W-16)/n)*g.width/W+'px';x.textContent=eu(p[i][1]);s.textContent=p[i][0];c.setAttribute('aria-valuenow',i);c.setAttribute('aria-valuetext',eu(p[i][1])+', '+p[i][0])};
+const cv=e=>e.target.closest?.('.cv'),at=(c,e)=>{const g=c.querySelector('svg').getBoundingClientRect();return Math.round((e.clientX-g.left-8)/(g.width-16)*(JSON.parse(c.dataset.p).length-1))};
+A.addEventListener('pointerdown',e=>{const c=cv(e);if(c)scrub(c,at(c,e))});A.addEventListener('pointermove',e=>{const c=cv(e);if(c)scrub(c,at(c,e))});
+for(const t of['pointerup','pointercancel','pointerout','focusout'])A.addEventListener(t,e=>{const c=cv(e);if(c?._s&&!(t=='pointerup'&&e.pointerType=='mouse')&&!(t=='pointerout'&&c.contains(e.relatedTarget)))scrub(c)});
+A.addEventListener('keydown',e=>{const c=cv(e),d={ArrowLeft:-1,ArrowRight:1}[e.key];if(c&&d){e.preventDefault();scrub(c,(c._i??JSON.parse(c.dataset.p).length-1)+d)}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&op!=null)A.querySelector('[data-close]').click()});
 $('bk').onclick=()=>go('home');draw();HUB.cu?.then(n=>n&&op==null&&st.tab=='cards'&&!st.q&&draw());
 }
