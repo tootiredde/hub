@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sg{display:flex;border-radius:99px;padding:4px;box-shadow:5px 5px 12px var(--d),-5px -5px 12px var(--h)}
 .sg button{flex:1;min-height:40px;text-align:center;font-size:13px;color:var(--m);border-radius:99px}
 .sg button[aria-pressed=true]{color:var(--i);box-shadow:4px 4px 9px var(--d),-4px -4px 9px var(--h)}
-.ds{display:flex;justify-content:space-between;margin-top:12px}.ds>span{width:12px;height:12px;display:grid;place-items:center}.ds i{border-radius:50%;display:block}
+.ds{display:flex;height:18px;margin-top:9px;gap:2.6px}.ds>span{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;gap:18px 2.6px;height:18px;overflow:hidden;flex:none}.ds>:last-child{flex:1;color:var(--n)}.ds>:not(:last-child){flex-direction:row-reverse}.ds i{width:var(--w);height:var(--w);margin:calc(9px - var(--w)/2) 0;border-radius:50%;background:currentColor}.ds>:last-child i:nth-child(n+5),.ds>:only-child i{margin-left:2.9px}.ds>:not(:last-child) i:first-child{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .o{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}svg .o{transform-box:fill-box;transform-origin:center}svg{display:block}
 @keyframes pop{from{transform:scale(.2)}}
 /* bewegung wie in der app: karten kommen 12 punkte von unten, die linie zeichnet sich von links nach rechts, gedrückt wird leicht kleiner. ohne clip-path, das blieb auf seinem iphone unsichtbar */
